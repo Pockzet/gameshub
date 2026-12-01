@@ -23,6 +23,9 @@ window.HUB_CONFIG = {
   SUPABASE_URL: "https://ufuzyfcmxbvnyznetrws.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_0u61Zd_BREL76SqgkzztJg_1_NWNu1b",
   SITE_NAME: "Pockzet Games",
+  // Players sign up with a username only. Behind the scenes Supabase needs an email,
+  // so the hub makes one up: username@PLAYER_EMAIL_DOMAIN (no email is ever sent).
+  PLAYER_EMAIL_DOMAIN: "players.pockzetgames.com",
   BUCKET: "hub-screenshots"
 };
 </script>
@@ -281,6 +284,205 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
   footer .wrap{flex-direction:column;justify-content:center;height:auto;padding:18px 0;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =================== v2: community, stats, auth =================== */
+.top nav{margin-left:28px}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.userchip{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 4px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;font-weight:600;font-size:13.5px;position:relative}
+.userchip:hover{background:var(--panel2)}
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:200px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:var(--shadow);display:none;z-index:40}
+.menu.open{display:block}
+.menu button,.menu a{display:flex;width:100%;text-align:left;padding:9px 10px;border-radius:8px;background:none;border:0;cursor:pointer;font-size:14px;color:var(--text);font-weight:500}
+.menu button:hover,.menu a:hover{background:rgba(255,255,255,.06)}
+.menu .sep{height:1px;background:var(--line);margin:5px 4px}
+.menu .danger{color:#fda4af}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#06080b;text-transform:uppercase}
+.av.sm{width:26px;height:26px;font-size:11px}
+.av.lg{width:40px;height:40px;font-size:15px}
+
+/* stats row */
+.stats{display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats span{display:inline-flex;align-items:center;gap:5px}
+.stats svg{width:14px;height:14px;opacity:.85}
+.likebtn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);transition:color .15s,border-color .15s,background .15s,transform .1s}
+.likebtn svg{width:16px;height:16px}
+.likebtn:hover{color:#fda4af;border-color:rgba(244,63,94,.45)}
+.likebtn.on{color:#fb7185;border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.1)}
+.likebtn.on svg{fill:currentColor}
+.likebtn:active{transform:scale(.94)}
+.likebtn.big{height:50px;padding:0 18px;font-size:15px;border-radius:12px}
+.likebtn.big svg{width:19px;height:19px}
+
+/* segmented tabs */
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--panel);border:1px solid var(--line);gap:2px}
+.seg button{height:32px;padding:0 13px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 2px 8px -2px rgba(0,0,0,.5)}
+.section-head .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.section-head a.more{font-size:13px;color:var(--muted);font-weight:600}
+.section-head a.more:hover{color:var(--text)}
+
+/* trending rank badge on cards */
+.rank{position:absolute;top:10px;left:10px;z-index:2;font-family:var(--display);font-weight:700;font-size:15px;min-width:34px;height:30px;padding:0 9px;border-radius:8px;display:grid;place-items:center;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12)}
+.rank.r1{background:linear-gradient(135deg,#fbbf24,#d97706);color:#1a1205;border-color:transparent}
+.card .meta-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* community layout */
+.community{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start;margin-top:28px;margin-bottom:70px}
+.feed{display:flex;flex-direction:column;gap:14px;min-width:0}
+.side{position:sticky;top:82px;display:flex;flex-direction:column;gap:14px}
+.side .panel h3{margin:0 0 10px;font-family:var(--display);font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.side-game{display:flex;align-items:center;gap:10px;padding:7px;border-radius:10px;cursor:pointer}
+.side-game:hover{background:rgba(255,255,255,.04)}
+.side-game .mini{width:72px;flex:none;border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.side-game b{display:block;font-size:14px}
+.side-game .stats{gap:10px;font-size:11.5px}
+.feed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.feed-head h1{font-family:var(--display);font-size:28px;text-transform:uppercase;letter-spacing:.06em;margin:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer}
+.chip:hover{color:var(--text)}
+.chip.on{color:#06080b;background:var(--c,var(--accent));border-color:transparent}
+
+/* composer */
+.composer{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.composer .row{display:flex;gap:12px}
+.composer textarea{flex:1;min-height:52px;max-height:300px;resize:none;border:0;background:transparent;outline:none;font-size:15px;line-height:1.5;padding:6px 0;color:var(--text)}
+.composer textarea::placeholder{color:var(--dim)}
+.composer .bar{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+.composer select{height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:#0b0d13;font-size:13px;color:var(--muted);max-width:200px}
+.composer .count{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.composer .count.over{color:var(--danger)}
+.previews{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.previews .pv{position:relative;width:92px;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid var(--line2)}
+.previews img{width:100%;height:100%;object-fit:cover}
+.previews .x{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:13px;line-height:1}
+.signin-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;color:var(--muted)}
+.signin-cta b{color:var(--text)}
+.banned-note{padding:12px 16px;border-radius:12px;border:1px solid rgba(244,63,94,.4);background:rgba(244,63,94,.07);color:#fecdd3;font-size:14px}
+
+/* post card */
+.post{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 10px;transition:border-color .15s}
+.post.clickable{cursor:pointer}
+.post.clickable:hover{border-color:var(--line2)}
+.post-head{display:flex;align-items:center;gap:10px}
+.post-head .who{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.post-head .who b{font-size:14px}
+.post-head .who small{color:var(--dim);font-size:12px}
+.post-head .gtag{margin-left:6px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;color:var(--g-accent);background:color-mix(in srgb,var(--g-accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--g-accent) 30%,transparent);white-space:nowrap}
+.post-head .more-btn{margin-left:auto;width:32px;height:32px;border-radius:8px;border:0;background:transparent;color:var(--dim);cursor:pointer;position:relative;flex:none}
+.post-head .more-btn:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.post-body{margin:10px 0 0;white-space:pre-wrap;word-wrap:break-word;font-size:15px;line-height:1.55;color:#dde2ec}
+.post.clickable .post-body{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.post-body a{color:#7dd3fc;text-decoration:underline;text-underline-offset:2px}
+.pics{display:grid;gap:4px;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.pics button{padding:0;border:0;background:#0b0d13;cursor:zoom-in;display:block;min-height:0}
+.pics img{width:100%;height:100%;object-fit:cover}
+.pics.n1{grid-template-columns:1fr}.pics.n1 button{max-height:520px}.pics.n1 img{max-height:520px;object-fit:contain;background:#05060a}
+.pics.n2{grid-template-columns:1fr 1fr;aspect-ratio:16/9}
+.pics.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:16/9}.pics.n3 button:first-child{grid-row:span 2}
+.pics.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;aspect-ratio:16/9}
+.post-actions{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:6px}
+.post-actions .act{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:999px;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.post-actions .act svg{width:17px;height:17px}
+.post-actions .act:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.post-actions .act.liked{color:#fb7185}.post-actions .act.liked svg{fill:currentColor}
+.post-actions .views{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--dim)}
+.post-actions .views svg{width:15px;height:15px}
+.trend-badge{margin-left:8px;font-size:11px;font-weight:700;color:#fbbf24;font-family:var(--mono)}
+.load-more{align-self:center;margin-top:4px}
+.feed-empty{padding:46px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:var(--r)}
+.feed-empty b{display:block;color:var(--text);font-size:16px;margin-bottom:4px}
+
+/* post detail + comments */
+.post-sheet{width:min(720px,100%)}
+.post-sheet .post{border:0;border-radius:0;background:transparent;padding:18px 20px 8px}
+.comments{border-top:1px solid var(--line);padding:6px 20px 20px}
+.comments h4{margin:14px 0 6px;font-family:var(--display);font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.cmt{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.cmt:last-child{border-bottom:0}
+.cmt .c-main{flex:1;min-width:0}
+.cmt .c-head{display:flex;align-items:baseline;gap:8px;font-size:13px}
+.cmt .c-head b{font-size:13.5px}
+.cmt .c-head small{color:var(--dim);font-size:12px}
+.cmt .c-head .c-tools{margin-left:auto;display:flex;gap:2px;opacity:.0;transition:opacity .15s}
+.cmt:hover .c-tools,.cmt:focus-within .c-tools{opacity:1}
+.cmt .c-tools button{border:0;background:transparent;color:var(--dim);font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px}
+.cmt .c-tools button:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.cmt p{margin:3px 0 0;white-space:pre-wrap;word-wrap:break-word;font-size:14.5px;color:#d6dbe5}
+.cbox{display:flex;gap:10px;align-items:flex-end;margin-top:12px}
+.cbox textarea{flex:1;min-height:42px;max-height:180px;resize:none;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0b0d13;outline:none;font-size:14.5px;line-height:1.45}
+.cbox textarea:focus{border-color:var(--accent)}
+
+/* game detail additions */
+.stat-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-tiles div{padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.stat-tiles b{display:block;font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat-tiles small{color:var(--dim);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.play-row{display:flex;gap:8px}
+.play-row .btn.play{flex:1}
+.game-posts{border-top:1px solid var(--line);padding:18px 16px 22px}
+.game-posts .gp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.game-posts h3{margin:0;font-family:var(--display);font-size:16px;text-transform:uppercase;letter-spacing:.08em}
+.game-posts .feed{gap:10px}
+
+/* home trending posts grid */
+.post-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;margin-bottom:64px;align-items:start}
+.post-grid .pics.n1 button,.post-grid .pics.n1 img{max-height:300px}
+
+/* auth modal */
+.auth-sheet{width:min(420px,100%);margin-top:6vh}
+.auth-sheet .inner{padding:22px 22px 24px}
+.auth-sheet h2{margin:0 0 4px;font-family:var(--display);font-size:24px;text-transform:uppercase;letter-spacing:.05em}
+.auth-sheet .sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+.auth-sheet .seg{width:100%;margin-bottom:18px}.auth-sheet .seg button{flex:1}
+.auth-sheet .switch{margin-top:14px;text-align:center;font-size:13px;color:var(--dim)}
+
+/* admin tabs + tables */
+.admin-tabs{margin-bottom:18px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .who{display:flex;align-items:center;gap:9px}
+.pill-banned{font-size:11px;font-weight:700;color:#fda4af;background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.35);padding:2px 7px;border-radius:999px;margin-left:6px}
+.report{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1017}
+.report .r-top{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);flex-wrap:wrap}
+.report .r-top b{color:var(--muted)}
+.report blockquote{margin:0;padding:10px 12px;border-left:3px solid var(--line2);background:rgba(255,255,255,.02);border-radius:0 8px 8px 0;color:#d6dbe5;white-space:pre-wrap;word-wrap:break-word;font-size:14px}
+.report .r-actions{display:flex;gap:8px;flex-wrap:wrap}
+.reports{display:flex;flex-direction:column;gap:12px}
+.search{max-width:280px}
+
+@media (max-width:980px){
+  .community{grid-template-columns:1fr}
+  .side{position:static;order:-1}
+  .side .panel.games-panel{display:none}
+}
+@media (max-width:980px){ .side{display:none} }
+@media (max-width:700px){
+  #authArea [data-auth="up"]{display:none}
+  .section-head{flex-wrap:wrap;margin:32px 0 14px}
+  .section-head h2{font-size:19px}
+  .signin-cta{flex-direction:column;align-items:stretch;text-align:left}
+  .signin-cta>span:last-child{display:flex}
+  .signin-cta>span:last-child .btn{flex:1}
+  .feed-head h1{font-size:24px}
+  .top .wrap{gap:8px}
+  .top nav{margin-left:4px}
+  .top nav a{padding:8px 8px;font-size:13.5px}
+  .brand span:last-child{display:none}
+  .userchip .uname{display:none}
+  .userchip{padding:0 4px}
+}
+@media (max-width:560px){
+  .post{padding:12px 13px 8px}
+  .post-sheet .post{padding:14px 14px 6px}
+  .comments{padding:4px 14px 18px}
+  .seg button{padding:0 10px;font-size:12.5px}
+  .stat-tiles b{font-size:17px}
+  .auth-sheet{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -289,9 +491,12 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
   <div class="wrap">
     <a class="brand" href="#/"><span class="brand-mark">&gt;:)</span><span id="siteName">Pockzet Games</span></a>
     <nav>
-      <a href="#/" data-nav="home">Games</a>
-      <a href="#/admin" data-nav="admin">Admin</a>
+      <a href="#/" data-nav="home">Home</a>
+      <a href="#/games" data-nav="games">Games</a>
+      <a href="#/community" data-nav="community">Community</a>
+      <a href="#/admin" data-nav="admin" id="navAdmin" hidden>Admin</a>
     </nav>
+    <div class="right" id="authArea"></div>
   </div>
 </header>
 
@@ -300,12 +505,13 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> Pockzet · Made for friends</span>
-    <span id="conn"></span>
+    <span><span id="conn"></span> <a href="#/admin" style="margin-left:10px">Admin</a></span>
   </div>
 </footer>
 
 <div class="modal" id="modal" aria-hidden="true"></div>
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Screenshot viewer"></div>
+<div class="modal" id="authModal" aria-hidden="true"></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Picture viewer"></div>
 <div class="toasts" id="toasts"></div>
 
 <script>
@@ -313,32 +519,54 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
 "use strict";
 const CFG = window.HUB_CONFIG || {};
 const BUCKET = CFG.BUCKET || "hub-screenshots";
+const EMAIL_DOMAIN = CFG.PLAYER_EMAIL_DOMAIN || "players.pockzetgames.com";
 
-/* ---------- Built-in games (used before Supabase is connected, or if it can't be reached) ---------- */
+/* ---------- Built-in games (used before the database is connected, or if it can't be reached) ---------- */
+const shot = (path, caption, sort) => ({ id: "local-" + path, path, caption, sort });
 const DEFAULT_GAMES = [
   { id:"local-crisis-alert", slug:"crisis-alert", title:"Crisis Alert",
     tagline:"Survive the Mbek outbreak. Protect your friends.",
     description:"A dark 3D survival beat-'em-up based on the Crisis Alert comic. Grade 6 students are trapped at school when the Mbek infection breaks out. Fight through hallways, classrooms and stairwells, find your way to the dormitory, and keep the cure alive.",
     tags:["3D","Zombie","Beat-'em-up","Story"], status:"Playable", mature:true,
-    play_url:"https://claude.ai/artifact/NG3s2iEAwemPhotab1yoPu", accent:"#e11d2e", cover_path:null, sort:1, screenshots:[] },
+    play_url:"https://claude.ai/artifact/NG3s2iEAwemPhotab1yoPu", accent:"#e11d2e", cover_path:"img/crisis-alert-01-cover.webp", sort:1,
+    screenshots:[
+      shot("img/crisis-alert-01-cover.webp","An hour later, Raushan has gone grey.",0),
+      shot("img/crisis-alert-02.webp","Day One · The Classroom",1),
+      shot("img/crisis-alert-03.webp","Day Nine: the squad fights its way up the floors",2),
+      shot("img/crisis-alert-04.webp","RUN! The first-person hallway escape",3),
+      shot("img/crisis-alert-05.webp","The second-floor bathroom",4),
+      shot("img/crisis-alert-06.webp","Bat Bash",5)] },
   { id:"local-smfa-3d", slug:"smfa-3d", title:"SMFA 3D",
     tagline:"Command the Smiley Face Army. Conquer the World.",
     description:"The 3D army-vs-army spinoff of The Smiley Face Army. Command from the President's office or join the fight yourself, play the story campaign, and battle your friends in the online World campaign.",
     tags:["3D","Army battle","Strategy","Online"], status:"Playable", mature:true,
-    play_url:"https://pockzet.github.io/SMFA-3D/", accent:"#22c55e", cover_path:null, sort:2, screenshots:[] }
+    play_url:"https://pockzet.github.io/SMFA-3D/", accent:"#22c55e", cover_path:"img/smfa-3d-01-cover.webp", sort:2,
+    screenshots:[
+      shot("img/smfa-3d-01-cover.webp","Island Sea: warships, jets and beach landings",0),
+      shot("img/smfa-3d-02.webp","Charging the enemy HQ",1),
+      shot("img/smfa-3d-03.webp","Capital City battlefield",2),
+      shot("img/smfa-3d-04.webp","Frost Ridge",3),
+      shot("img/smfa-3d-05.webp","The President takes the fighter jet",4)] }
 ];
 const STATUSES = ["Playable","Beta","In development","Coming soon"];
 
 /* ---------- State ---------- */
 let sb = null;
 try {
-  if (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase) {
-    sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
-  }
+  if (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase) sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
 } catch (e) { console.error(e); sb = null; }
 
-const S = { games: [], loaded:false, online:false, user:null, isAdmin:false, editId:null, detail:{slug:null, idx:0}, lb:{list:[], idx:0} };
+const S = {
+  games: [], stats: {}, loaded:false, online:false, community:false,
+  user:null, profile:null, isAdmin:false,
+  page:"home", baseHash:"#/", editId:null, adminTab:"games",
+  detail:{ slug:null, idx:0 }, lb:{ list:[], idx:0 },
+  homeGamePeriod:"month", homePostPeriod:"month", gamesSort:"featured",
+  feed:{ sort:"latest", period:"all", game:null, items:[], offset:0, done:false, loading:false },
+  draft:{ text:"", files:[], game:"" }
+};
 const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const app = $("#app");
 
 /* ---------- Helpers ---------- */
@@ -347,14 +575,26 @@ const safeUrl = u => { try { const x = new URL(u, location.href); return /^https
 const safeColor = c => /^#[0-9a-f]{6}$/i.test(c||"") ? c : "#34d399";
 const imgUrl = path => {
   if (!path) return "";
-  if (/^(https?:|data:|blob:)/.test(path)) return path;
+  if (/^(https?:|data:|blob:)/.test(path) || path.startsWith("img/")) return path;
   if (!sb) return "";
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 };
-const shotsOf = g => (g.screenshots||[]).slice().sort((a,b)=>(a.sort-b.sort)||String(a.created_at).localeCompare(String(b.created_at)));
+const isRepoImg = p => typeof p === "string" && p.startsWith("img/");
+const shotsOf = g => (g.screenshots||[]).slice().sort((a,b)=>(a.sort-b.sort)||String(a.created_at||"").localeCompare(String(b.created_at||"")));
 const coverPath = g => g.cover_path || (shotsOf(g)[0]||{}).path || null;
 const statusCls = s => ({ "Playable":"s-playable","Beta":"s-beta","In development":"s-dev","Coming soon":"s-soon" }[s] || "s-soon");
-const gStyle = g => `--g-accent:${safeColor(g.accent)}`;
+const gStyle = g => `--g-accent:${safeColor(g && g.accent)}`;
+const gameById = id => S.games.find(g => g.id === id);
+const fmt = n => { n = Number(n)||0; if (n < 1000) return String(n); if (n < 1e6) return (n/1000).toFixed(n < 1e4 ? 1 : 0).replace(/\.0$/,"") + "k"; return (n/1e6).toFixed(1).replace(/\.0$/,"") + "M"; };
+const ago = t => {
+  const s = Math.max(1, (Date.now() - new Date(t).getTime())/1000);
+  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s/60) + "m"; if (s < 86400) return Math.floor(s/3600) + "h";
+  if (s < 86400*7) return Math.floor(s/86400) + "d";
+  return new Date(t).toLocaleDateString(undefined, { day:"numeric", month:"short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+};
+const hue = str => { let h = 0; for (const c of String(str)) h = (h*31 + c.charCodeAt(0)) >>> 0; return h % 360; };
+const avatar = (name, cls="") => `<span class="av ${cls}" style="background:hsl(${hue(name)} 70% 62%)" aria-hidden="true">${esc((name||"?")[0])}</span>`;
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow">${u}</a>`);
 const ICON = {
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
@@ -362,7 +602,14 @@ const ICON = {
   l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   r:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
-  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>'
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9.3-9.4C1.6 7.4 3.7 4.5 6.9 4.5c2 0 3.6 1.1 4.6 2.6.9-1.5 2.6-2.6 4.6-2.6 3.2 0 5.3 2.9 4.2 6.1C19.5 15.4 12 20 12 20z"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  plays:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+  fire:'<svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;vertical-align:-2px"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 11 11 11c0-4 1-9 1-9z"/></svg>'
 };
 
 function toast(msg, kind="") {
@@ -371,7 +618,9 @@ function toast(msg, kind="") {
   $("#toasts").appendChild(t);
   setTimeout(() => t.remove(), kind==="err" ? 6000 : 2800);
 }
+const errMsg = e => (e && (e.message || e.error_description)) || String(e);
 
+/* ---------- Covers ---------- */
 function placeholderHTML(g, sub="Screenshots coming soon") {
   return `<div class="ph"><div class="ph-hud"><i></i><i></i><i></i><i></i></div>
     <div class="ph-in"><div class="ph-title">${esc(g.title)}</div><div class="ph-sub">${esc(sub)}</div></div></div>`;
@@ -388,12 +637,25 @@ function badgesHTML(g) {
 }
 function playBtn(g, cls="btn play") {
   if (!g.play_url || g.status === "Coming soon") return `<button class="btn" disabled>Coming soon</button>`;
-  return `<a class="${cls}" href="${esc(safeUrl(g.play_url))}" target="_blank" rel="noopener">${ICON.play}Play now</a>`;
+  return `<a class="${cls}" href="${esc(safeUrl(g.play_url))}" target="_blank" rel="noopener" data-play="${esc(g.id)}">${ICON.play}Play now</a>`;
+}
+
+/* ---------- Stats ---------- */
+const st = g => S.stats[g.id] || { likes_all:0, likes_month:0, views_all:0, views_month:0, plays_all:0, plays_month:0, liked:false };
+const gameScore = (g, period) => { const s = st(g); return period === "month"
+  ? s.likes_month*5 + s.plays_month*2 + s.views_month
+  : s.likes_all*5 + s.plays_all*2 + s.views_all; };
+function statsHTML(g, period="all") {
+  const s = st(g), m = period === "month";
+  return `<div class="stats" title="${m?'Last 30 days':'All time'}">
+    <span>${ICON.heart}${fmt(m?s.likes_month:s.likes_all)}</span>
+    <span>${ICON.eye}${fmt(m?s.views_month:s.views_all)}</span>
+    <span>${ICON.plays}${fmt(m?s.plays_month:s.plays_all)}</span></div>`;
 }
 
 /* ---------- Data ---------- */
 async function loadGames() {
-  if (!sb) { S.games = structuredClone(DEFAULT_GAMES); S.online=false; S.loaded=true; return; }
+  if (!sb) { S.games = structuredClone(DEFAULT_GAMES); S.online = false; S.loaded = true; return; }
   try {
     const { data, error } = await sb.from("hub_games").select("*, screenshots:hub_screenshots(*)").order("sort",{ascending:true});
     if (error) throw error;
@@ -403,11 +665,216 @@ async function loadGames() {
     S.games = structuredClone(DEFAULT_GAMES); S.online = false;
     toast("Couldn't reach the database — showing built-in games.", "err");
   }
+  await loadStats();
   S.loaded = true;
 }
-function updateConn() {
-  $("#conn").textContent = !sb ? "Offline mode (no database connected)" : S.online ? "" : "Database unreachable";
+async function loadStats() {
+  S.stats = {};
+  if (!sb || !S.online) return;
+  const { data, error } = await sb.rpc("hub_game_stats");
+  if (error) { console.warn("Stats unavailable (did you run setup-v2.sql?)", error); S.community = false; return; }
+  S.community = true;
+  (data||[]).forEach(r => S.stats[r.game_id] = r);
 }
+function updateConn() {
+  $("#conn").textContent = !sb ? "Offline mode" : S.online ? "" : "Database unreachable";
+}
+
+/* views/plays: counted once per browser session */
+function track(type, id, kind="view") {
+  if (!sb || !S.online || !S.community || !id || String(id).startsWith("local-")) return;
+  const key = `hub-ev:${type}:${id}:${kind}`;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch {}
+  sb.from("hub_events").insert({ target_type:type, target_id:id, kind }).then(({error}) => { if (error) console.warn(error); });
+  if (type === "game") {
+    const s = S.stats[id] || (S.stats[id] = st({id}));
+    if (kind === "view") { s.views_all++; s.views_month++; } else { s.plays_all++; s.plays_month++; }
+  }
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-play]"); if (p) track("game", p.dataset.play, "play");
+}, true);
+
+/* ---------- Auth ---------- */
+async function refreshSession() {
+  S.user = null; S.profile = null; S.isAdmin = false;
+  if (!sb) return renderAuthArea();
+  const { data } = await sb.auth.getSession();
+  S.user = data?.session?.user || null;
+  if (S.user) {
+    const [p, a] = await Promise.all([
+      sb.from("hub_profiles").select("id,username,banned").eq("id", S.user.id).maybeSingle(),
+      sb.from("hub_admins").select("user_id").eq("user_id", S.user.id).maybeSingle()
+    ]);
+    S.profile = p.data || null;
+    S.isAdmin = !a.error && !!a.data;
+  }
+  renderAuthArea();
+}
+const uname = () => S.profile?.username || (S.user?.email || "").split("@")[0] || "player";
+function renderAuthArea() {
+  const el = $("#authArea");
+  $("#navAdmin").hidden = !S.isAdmin;
+  if (!sb) { el.innerHTML = ""; return; }
+  if (!S.user) { el.innerHTML = `<button class="btn sm ghost" data-auth="in">Sign in</button><button class="btn sm play" data-auth="up">Create account</button>`; return; }
+  el.innerHTML = `<div style="position:relative"><button class="userchip" id="userChip" aria-haspopup="menu">${avatar(uname(),"sm")}<span class="uname">${esc(uname())}</span></button>
+    <div class="menu" id="userMenu" role="menu">
+      <button data-menu="rename">Change username</button>
+      ${S.isAdmin?'<a href="#/admin">Admin panel</a>':''}
+      <div class="sep"></div><button class="danger" data-menu="out">Sign out</button></div></div>`;
+}
+document.addEventListener("click", e => {
+  const chip = e.target.closest("#userChip");
+  const menu = $("#userMenu");
+  if (e.target.closest("[data-menu]")) {
+    const act = e.target.closest("[data-menu]").dataset.menu;
+    menu?.classList.remove("open");
+    if (act === "out") signOut();
+    if (act === "rename") renameUser();
+    return;
+  }
+  if (chip && menu) { menu.classList.toggle("open"); return; }
+  if (menu && !e.target.closest("#userMenu")) menu.classList.remove("open");
+  const a = e.target.closest("[data-auth]"); if (a) openAuth(a.dataset.auth);
+});
+async function renameUser() {
+  const n = prompt("New username (3–20 letters, numbers or _):", uname());
+  if (n === null) return;
+  const { error } = await sb.rpc("hub_set_username", { new_name: n });
+  if (error) return toast(errMsg(error), "err");
+  toast("Username changed", "ok"); await refreshSession(); rerender();
+}
+async function signOut() { await sb.auth.signOut(); await refreshSession(); await loadStats(); toast("Signed out"); rerender(); }
+
+function requireAuth() {
+  if (!sb || !S.community) { toast("Community features need the database (run setup-v2.sql).", "err"); return false; }
+  if (!S.user) { openAuth("in"); return false; }
+  if (S.profile?.banned) { toast("Your account is banned.", "err"); return false; }
+  return true;
+}
+
+function openAuth(mode="in") {
+  if (!sb) return toast("The database isn't connected yet.", "err");
+  const m = $("#authModal");
+  const up = mode === "up";
+  m.innerHTML = `<div class="sheet auth-sheet" role="dialog" aria-label="${up?'Create account':'Sign in'}">
+    <div class="sheet-top"><span class="crumb">${esc(CFG.SITE_NAME||"Pockzet Games")}</span><button class="icon-btn" data-close-auth aria-label="Close">${ICON.x}</button></div>
+    <div class="inner">
+      <div class="seg"><button class="${up?'':'on'}" data-mode="in">Sign in</button><button class="${up?'on':''}" data-mode="up">Create account</button></div>
+      <h2>${up?'Join the hub':'Welcome back'}</h2>
+      <p class="sub">${up?'Pick a username to like games, post and comment. No email needed.':'Sign in with your username.'}</p>
+      <form id="authForm" autocomplete="on" novalidate>
+        <div class="field"><label for="au">Username</label>
+          <input class="input" id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="${up?20:80}" required>
+          ${up?'<span class="hint">3–20 characters: lowercase letters, numbers and _</span>':''}</div>
+        <div class="field"><label for="ap">Password</label>
+          <input class="input" id="ap" name="password" type="password" autocomplete="${up?'new-password':'current-password'}" minlength="6" required>
+          ${up?'<span class="hint">At least 6 characters. Write it down: there is no email to reset it.</span>':''}</div>
+        ${up?'<div class="field"><label for="ap2">Repeat password</label><input class="input" id="ap2" type="password" autocomplete="new-password" required></div>':''}
+        <button class="btn play" style="width:100%" type="submit">${up?'Create account':'Sign in'}</button>
+      </form>
+      <p class="switch">${up?'Forgot your password later? Ask the hub owner to reset it.':'No account yet? <a href="javascript:void 0" data-mode="up" style="color:var(--accent);font-weight:600">Create one</a>'}</p>
+    </div></div>`;
+  m.classList.add("open"); m.setAttribute("aria-hidden","false"); document.body.classList.add("noscroll");
+  setTimeout(() => $("#au")?.focus(), 30);
+  $("#authForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button[type=submit]");
+    const raw = $("#au").value.trim(), pw = $("#ap").value;
+    if (up) {
+      const u = raw.toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(u)) return toast("Username: 3–20 lowercase letters, numbers or _", "err");
+      if (pw.length < 6) return toast("Password needs at least 6 characters", "err");
+      if (pw !== $("#ap2").value) return toast("The passwords don't match", "err");
+      btn.disabled = true; btn.textContent = "Creating…";
+      const taken = await sb.from("hub_profiles").select("id").eq("username", u).maybeSingle();
+      if (taken.data) { btn.disabled=false; btn.textContent="Create account"; return toast("That username is taken", "err"); }
+      const { data, error } = await sb.auth.signUp({ email:`${u}@${EMAIL_DOMAIN}`, password:pw, options:{ data:{ username:u } } });
+      btn.disabled = false; btn.textContent = "Create account";
+      if (error) return toast(/registered|exists/i.test(error.message) ? "That username is taken" : errMsg(error), "err");
+      if (!data.session) return toast("Account made, but Supabase is asking for email confirmation. The hub owner must turn off \"Confirm email\".", "err");
+      closeAuth(); await refreshSession(); await loadStats(); toast(`Welcome, ${uname()}!`, "ok"); rerender();
+    } else {
+      if (!raw || !pw) return toast("Enter your username and password", "err");
+      const email = raw.includes("@") ? raw : `${raw.toLowerCase()}@${EMAIL_DOMAIN}`;
+      btn.disabled = true; btn.textContent = "Signing in…";
+      const { error } = await sb.auth.signInWithPassword({ email, password:pw });
+      btn.disabled = false; btn.textContent = "Sign in";
+      if (error) return toast(/invalid/i.test(error.message) ? "Wrong username or password" : errMsg(error), "err");
+      closeAuth(); await refreshSession(); await loadStats(); toast(`Signed in as ${uname()}`, "ok"); rerender();
+    }
+  });
+}
+function closeAuth() { const m = $("#authModal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); m.innerHTML = ""; if (!$("#modal").classList.contains("open")) document.body.classList.remove("noscroll"); }
+$("#authModal").addEventListener("click", e => {
+  if (e.target.id === "authModal" || e.target.closest("[data-close-auth]")) return closeAuth();
+  const m = e.target.closest("[data-mode]"); if (m) openAuth(m.dataset.mode);
+});
+
+/* ---------- Likes ---------- */
+async function toggleLike(type, id, btn) {
+  if (!requireAuth()) return;
+  let liked, count;
+  if (type === "game") { const s = S.stats[id] || (S.stats[id] = st({id})); liked = s.liked; }
+  else { const p = findPost(id); liked = !!p?.liked; }
+  const now = !liked;
+  // optimistic update
+  if (type === "game") { const s = S.stats[id]; s.liked = now; s.likes_all += now?1:-1; s.likes_month += now?1:-1; count = s.likes_all; }
+  else { findPostsAll(id).forEach(p => { p.liked = now; p.likes = Number(p.likes) + (now?1:-1); }); count = findPost(id)?.likes; }
+  paintLike(type, id, now, count);
+  const q = now ? sb.from("hub_likes").insert({ target_type:type, target_id:id, user_id:S.user.id })
+                : sb.from("hub_likes").delete().eq("target_type",type).eq("target_id",id).eq("user_id",S.user.id);
+  const { error } = await q;
+  if (error && !(now && error.code === "23505")) {
+    toast(errMsg(error), "err");
+    if (type === "game") { const s = S.stats[id]; s.liked = liked; s.likes_all += now?-1:1; s.likes_month += now?-1:1; count = s.likes_all; }
+    else { findPostsAll(id).forEach(p => { p.liked = liked; p.likes = Number(p.likes) + (now?-1:1); }); count = findPost(id)?.likes; }
+    paintLike(type, id, liked, count);
+  }
+}
+function paintLike(type, id, on, count) {
+  $$(`[data-like="${type}:${id}"]`).forEach(b => {
+    b.classList.toggle(b.classList.contains("act") ? "liked" : "on", on);
+    b.setAttribute("aria-pressed", on);
+    const n = b.querySelector(".n"); if (n) n.textContent = fmt(count);
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-like]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const [type, id] = b.dataset.like.split(":"); toggleLike(type, id, b);
+});
+
+/* =====================================================================
+   PAGES
+   ===================================================================== */
+function sectionHead(title, tools="") { return `<div class="section-head"><h2>${title}</h2><div class="tools">${tools}</div></div>`; }
+function seg(name, opts, cur) { return `<div class="seg" role="tablist">${opts.map(([v,l]) => `<button role="tab" class="${v===cur?'on':''}" data-seg="${name}" data-v="${v}" aria-selected="${v===cur}">${l}</button>`).join("")}</div>`; }
+
+function cardHTML(g, period="all", rank=0) {
+  const n = (g.screenshots||[]).length;
+  return `<article class="card" style="${gStyle(g)}">
+    <div data-open="${esc(g.slug)}" role="button" tabindex="0" aria-label="Open ${esc(g.title)}">${coverHTML(g)}
+      ${rank?`<span class="rank ${rank===1?'r1':''}">#${rank}</span>`:''}
+      ${n?`<span class="shots-n">${n} screenshot${n>1?'s':''}</span>`:''}</div>
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>${esc(g.title)}</h3>${badgesHTML(g)}</div>
+      <p class="tagline">${esc(g.tagline)}</p>
+      <div class="meta-row"><div class="tags">${(g.tags||[]).slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+      ${S.community?statsHTML(g, period):''}
+      <div class="row">${playBtn(g)}
+        ${S.community?`<button class="likebtn ${st(g).liked?'on':''}" data-like="game:${esc(g.id)}" aria-pressed="${st(g).liked}" aria-label="Like">${ICON.heart}<span class="n">${fmt(st(g).likes_all)}</span></button>`:''}
+        <a class="btn" href="#/game/${esc(g.slug)}">Details</a></div>
+    </div>
+  </article>`;
+}
+const sortedGames = mode => {
+  const list = S.games.slice();
+  if (mode === "month" || mode === "all") list.sort((a,b) => gameScore(b,mode) - gameScore(a,mode) || a.sort - b.sort);
+  else if (mode === "liked") list.sort((a,b) => st(b).likes_all - st(a).likes_all || a.sort - b.sort);
+  else if (mode === "played") list.sort((a,b) => st(b).plays_all - st(a).plays_all || a.sort - b.sort);
+  return list;
+};
 
 /* ---------- Home ---------- */
 function renderHome() {
@@ -420,6 +887,8 @@ function renderHome() {
   const f = games[0];
   const fShots = shotsOf(f).slice(0,4);
   const fCover = imgUrl(coverPath(f));
+  const per = S.homeGamePeriod;
+  const trending = S.community ? sortedGames(per) : games;
   app.innerHTML = `
   <section class="hero" style="${gStyle(f)}">
     <div class="hero-bg ${fCover?'':'phbg'}" ${fCover?`style="background-image:url('${esc(fCover)}')"`:''}></div>
@@ -429,6 +898,7 @@ function renderHome() {
         <h1>${esc(f.title)}</h1>
         <p class="lead">${esc(f.tagline)}</p>
         ${badgesHTML(f)}
+        ${S.community?`<div style="margin:-8px 0 24px">${statsHTML(f,"all")}</div>`:''}
         <div class="actions">${playBtn(f)}<a class="btn" href="#/game/${esc(f.slug)}">${ICON.info}Details &amp; screenshots</a></div>
       </div>
       <div class="hero-art-wrap">
@@ -438,28 +908,314 @@ function renderHome() {
     </div>
   </section>
   <div class="wrap">
-    <div class="section-head"><h2>All games</h2><span class="count">${games.length} ${games.length===1?'game':'games'}</span></div>
-    <div class="grid ${games.length===1?'one':''}">${games.map(cardHTML).join("")}</div>
+    ${sectionHead(S.community?`${ICON.fire.replace('width:13px;height:13px','width:20px;height:20px;color:#fbbf24')} Trending games`:"All games",
+      S.community?seg("homeGamePeriod",[["month","This month"],["all","All time"]],per)+`<a class="more" href="#/games">All games →</a>`:`<span class="count">${games.length} ${games.length===1?'game':'games'}</span>`)}
+    <div class="grid ${games.length===1?'one':''}">${trending.map((g,i)=>cardHTML(g, per, S.community && gameScore(g,per)>0 ? i+1 : 0)).join("")}</div>
+    ${S.community?`${sectionHead(`${ICON.fire.replace('width:13px;height:13px','width:20px;height:20px;color:#fbbf24')} Trending posts`, seg("homePostPeriod",[["month","This month"],["all","All time"]],S.homePostPeriod)+`<a class="more" href="#/community">Community →</a>`)}
+      <div class="post-grid" id="homePosts"><div class="feed-empty">Loading posts…</div></div>`:''}
   </div>`;
+  if (S.community) loadHomePosts();
 }
-function cardHTML(g) {
-  const n = (g.screenshots||[]).length;
-  return `<article class="card" style="${gStyle(g)}">
-    <div data-open="${esc(g.slug)}" role="button" tabindex="0" aria-label="Open ${esc(g.title)}">${coverHTML(g)}${n?`<span class="shots-n">${n} screenshot${n>1?'s':''}</span>`:''}</div>
-    <div class="card-body">
-      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>${esc(g.title)}</h3>${badgesHTML(g)}</div>
-      <p class="tagline">${esc(g.tagline)}</p>
-      <div class="tags">${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
-      <div class="row">${playBtn(g)}<a class="btn" href="#/game/${esc(g.slug)}">Details</a></div>
-    </div>
-  </article>`;
+async function loadHomePosts() {
+  const host = $("#homePosts"); if (!host) return;
+  const { data, error } = await sb.rpc("hub_feed", { p_sort:"trending", p_period:S.homePostPeriod, p_limit:4, p_offset:0 });
+  if (!$("#homePosts")) return;
+  if (error) { host.innerHTML = `<div class="feed-empty">Couldn't load posts.</div>`; return; }
+  let list = data || [];
+  if (!list.length) {
+    const r = await sb.rpc("hub_feed", { p_sort:"latest", p_period:"all", p_limit:4, p_offset:0 });
+    list = r.data || [];
+  }
+  S.homePosts = list;
+  host.innerHTML = list.length ? list.map(p => postHTML(p, { clickable:true })).join("")
+    : `<div class="feed-empty" style="grid-column:1/-1"><b>No posts yet</b>Be the first to share something in the <a href="#/community" style="color:var(--accent)">Community</a>.</div>`;
+  observeViews(host);
 }
 
+/* ---------- Games page ---------- */
+function renderGames() {
+  const mode = S.gamesSort;
+  const list = sortedGames(mode);
+  const per = mode === "month" ? "month" : "all";
+  app.innerHTML = `<div class="wrap">
+    ${sectionHead("All games", S.community ? seg("gamesSort",[["featured","Featured"],["month","Trending · Month"],["all","Trending · All time"],["liked","Most liked"],["played","Most played"]],mode) : `<span class="count">${list.length} games</span>`)}
+    <div class="grid ${list.length===1?'one':''}">${list.map((g,i)=>cardHTML(g, per, (mode==="month"||mode==="all") && gameScore(g,per)>0 ? i+1 : 0)).join("")}</div></div>`;
+}
+
+/* ---------- Community ---------- */
+function gameOptions(sel="") {
+  return `<option value="">No game tag</option>${S.games.filter(g=>!String(g.id).startsWith("local-")).map(g=>`<option value="${esc(g.id)}" ${g.id===sel?'selected':''}>${esc(g.title)}</option>`).join("")}`;
+}
+function composerHTML() {
+  if (!sb || !S.community) return `<div class="notice warn" style="margin:0">Community posts need the database. Run <code>setup-v2.sql</code> in Supabase.</div>`;
+  if (!S.user) return `<div class="signin-cta"><span><b>Join the conversation.</b> Sign in to post, like and comment.</span><span style="display:flex;gap:8px"><button class="btn sm" data-auth="in">Sign in</button><button class="btn sm play" data-auth="up">Create account</button></span></div>`;
+  if (S.profile?.banned) return `<div class="banned-note">Your account is banned. You can still look around, but you can't post, like or comment.</div>`;
+  const d = S.draft;
+  return `<div class="composer" id="composer">
+    <div class="row">${avatar(uname(),"lg")}<textarea id="cText" placeholder="Share a screenshot, a high score, a bug, an idea…" maxlength="2000" rows="2">${esc(d.text)}</textarea></div>
+    <div class="previews" id="cPrev">${d.files.map((f,i)=>`<div class="pv"><img src="${f.url}" alt=""><button class="x" data-rm="${i}" aria-label="Remove picture">×</button></div>`).join("")}</div>
+    <div class="bar">
+      <label class="btn sm ghost" title="Add pictures (up to 4)">${ICON.img}<span>Pictures</span><input type="file" id="cFile" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></label>
+      <select id="cGame" aria-label="Tag a game">${gameOptions(d.game)}</select>
+      <span class="count" id="cCount">${d.text.length}/2000</span>
+      <button class="btn sm play" id="cPost">Post</button>
+    </div></div>`;
+}
+function renderCommunity() {
+  const F = S.feed;
+  app.innerHTML = `<div class="wrap community">
+    <div class="feed" id="feedCol">
+      <div class="feed-head"><h1>Community</h1>${seg("feedSort",[["latest","Latest"],["month","Trending · Month"],["all","Trending · All time"]], F.sort==="latest"?"latest":F.period)}</div>
+      <div class="chips"><button class="chip ${!F.game?'on':''}" data-fgame="">All posts</button>${S.games.filter(g=>!String(g.id).startsWith("local-")).map(g=>`<button class="chip ${F.game===g.id?'on':''}" style="--c:${safeColor(g.accent)}" data-fgame="${esc(g.id)}">${esc(g.title)}</button>`).join("")}</div>
+      ${composerHTML()}
+      <div class="feed" id="feedList"></div>
+      <button class="btn sm load-more" id="loadMore" hidden>Load more</button>
+    </div>
+    <aside class="side">
+      <div class="panel games-panel"><h3>Games</h3>${sortedGames("month").map(g=>`<div class="side-game" data-open="${esc(g.slug)}"><span class="mini">${coverHTML(g)}</span><span><b>${esc(g.title)}</b>${S.community?statsHTML(g,"all"):''}</span></div>`).join("")}</div>
+      <div class="panel" style="font-size:13px;color:var(--muted);line-height:1.6"><h3>House rules</h3>Be kind, no spam, no personal info. Use ⋯ → Report on anything that breaks the rules.</div>
+    </aside></div>`;
+  wireComposer();
+  paintFeed();
+  if (!F.items.length && !F.done) loadFeed(true);
+}
+function paintFeed() {
+  const F = S.feed, host = $("#feedList"); if (!host) return;
+  if (!sb || !S.community) { host.innerHTML = ""; return; }
+  if (!F.items.length) {
+    host.innerHTML = F.loading ? `<div class="feed-empty">Loading…</div>` : `<div class="feed-empty"><b>${F.sort==="trending"?"Nothing trending yet":"No posts yet"}</b>${F.sort==="trending"?"Posts appear here once they get likes and views.":"Be the first to post something!"}</div>`;
+  } else host.innerHTML = F.items.map(p => postHTML(p, { clickable:true, trending: F.sort==="trending" })).join("");
+  $("#loadMore").hidden = F.done || !F.items.length;
+  observeViews(host);
+}
+async function loadFeed(reset=false) {
+  const F = S.feed; if (!sb || !S.community || F.loading) return;
+  if (reset) { F.items = []; F.offset = 0; F.done = false; }
+  F.loading = true; paintFeed();
+  const { data, error } = await sb.rpc("hub_feed", { p_sort:F.sort, p_period:F.period, p_game:F.game, p_limit:20, p_offset:F.offset });
+  F.loading = false;
+  if (error) { toast(errMsg(error), "err"); paintFeed(); return; }
+  F.items = F.items.concat(data||[]); F.offset += (data||[]).length; F.done = (data||[]).length < 20;
+  paintFeed();
+}
+function wireComposer() {
+  const t = $("#cText"); if (!t) return;
+  const grow = () => { t.style.height = "auto"; t.style.height = Math.min(300, t.scrollHeight) + "px"; };
+  grow();
+  t.addEventListener("input", () => { S.draft.text = t.value; const c = $("#cCount"); c.textContent = `${t.value.length}/2000`; grow(); });
+  $("#cGame").addEventListener("change", e => S.draft.game = e.target.value);
+  $("#cFile").addEventListener("change", e => { addDraftFiles([...e.target.files]); e.target.value = ""; });
+  $("#cPrev").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return; const f = S.draft.files.splice(Number(b.dataset.rm),1)[0]; URL.revokeObjectURL(f.url); refreshComposer(); });
+  $("#cPost").addEventListener("click", submitPost);
+  const comp = $("#composer");
+  comp.addEventListener("dragover", e => { e.preventDefault(); comp.style.borderColor = "var(--accent)"; });
+  comp.addEventListener("dragleave", () => comp.style.borderColor = "");
+  comp.addEventListener("drop", e => { e.preventDefault(); comp.style.borderColor = ""; addDraftFiles([...e.dataTransfer.files].filter(f=>/^image\//.test(f.type))); });
+  t.addEventListener("paste", e => { const fs = [...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type)); if (fs.length) { e.preventDefault(); addDraftFiles(fs); } });
+}
+function addDraftFiles(files) {
+  const room = 4 - S.draft.files.length;
+  if (files.length > room) toast("Up to 4 pictures per post", "err");
+  files.slice(0, Math.max(0,room)).forEach(f => S.draft.files.push({ file:f, url:URL.createObjectURL(f) }));
+  refreshComposer();
+}
+function refreshComposer() {
+  const c = $("#composer"); if (!c) return;
+  const focus = document.activeElement?.id === "cText";
+  c.outerHTML = composerHTML(); wireComposer();
+  if (focus) $("#cText")?.focus();
+}
+async function submitPost() {
+  if (!requireAuth()) return;
+  const d = S.draft, body = d.text.trim();
+  if (!body && !d.files.length) return toast("Write something or add a picture", "err");
+  if (body.length > 2000) return toast("Posts can be up to 2000 characters", "err");
+  const btn = $("#cPost"); btn.disabled = true; btn.textContent = "Posting…";
+  const paths = [];
+  try {
+    for (const f of d.files) {
+      const { blob, ext, type } = await compressImage(f.file, 1600, 0.84);
+      if (blob.size > 5*1024*1024) throw new Error("A picture is too big even after shrinking");
+      const path = `posts/${S.user.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+      const up = await sb.storage.from(BUCKET).upload(path, blob, { contentType:type, cacheControl:"31536000", upsert:false });
+      if (up.error) throw up.error;
+      paths.push(path);
+    }
+    const { error } = await sb.from("hub_posts").insert({ author_id:S.user.id, body, images:paths, game_id: d.game || null });
+    if (error) throw error;
+  } catch (e) {
+    if (paths.length) sb.storage.from(BUCKET).remove(paths);
+    btn.disabled = false; btn.textContent = "Post";
+    return toast(errMsg(e), "err");
+  }
+  d.files.forEach(f => URL.revokeObjectURL(f.url));
+  S.draft = { text:"", files:[], game:d.game };
+  toast("Posted!", "ok");
+  S.feed.sort = "latest"; S.feed.period = "all";
+  if (S.page === "community") { renderCommunity(); loadFeed(true); } else loadFeed(true);
+}
+
+/* ---------- Post rendering ---------- */
+const findPost = id => [...S.feed.items, ...(S.homePosts||[]), ...(S.gamePosts||[]), ...(S.postDetail?[S.postDetail]:[])].find(p => p.id === id);
+const findPostsAll = id => [...S.feed.items, ...(S.homePosts||[]), ...(S.gamePosts||[]), ...(S.postDetail?[S.postDetail]:[])].filter(p => p.id === id);
+const canDelete = authorId => S.user && (authorId === S.user.id || S.isAdmin);
+function picsHTML(p) {
+  const imgs = (p.images||[]).slice(0,4); if (!imgs.length) return "";
+  return `<div class="pics n${imgs.length}">${imgs.map((src,i)=>`<button data-pic="${esc(p.id)}" data-i="${i}" aria-label="Open picture ${i+1}"><img src="${esc(imgUrl(src))}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>`;
+}
+function postHTML(p, { clickable=false, trending=false } = {}) {
+  const g = p.game_id ? gameById(p.game_id) : null;
+  return `<article class="post ${clickable?'clickable':''}" data-post="${esc(p.id)}" ${clickable?'tabindex="0"':''}>
+    <div class="post-head">${avatar(p.username)}
+      <div class="who"><b>${esc(p.username)}${trending && p.score>0?`<span class="trend-badge">${ICON.fire} ${fmt(p.score)}</span>`:''}</b><small>${ago(p.created_at)}${g?`<span class="gtag" style="${gStyle(g)}">${esc(g.title)}</span>`:''}</small></div>
+      <button class="more-btn" data-pmenu="${esc(p.id)}" aria-label="More options">${ICON.dots}</button></div>
+    ${p.body?`<div class="post-body">${linkify(p.body)}</div>`:''}
+    ${picsHTML(p)}
+    <div class="post-actions">
+      <button class="act ${p.liked?'liked':''}" data-like="post:${esc(p.id)}" aria-pressed="${!!p.liked}" aria-label="Like">${ICON.heart}<span class="n">${fmt(p.likes)}</span></button>
+      <a class="act" href="#/post/${esc(p.id)}" aria-label="Comments">${ICON.chat}<span>${fmt(p.comments)}</span></a>
+      <span class="views" title="Views">${ICON.eye}${fmt(p.views)}</span>
+    </div></article>`;
+}
+/* post card interactions */
+document.addEventListener("click", e => {
+  const pic = e.target.closest("[data-pic]");
+  if (pic) { e.stopPropagation(); const p = findPost(pic.dataset.pic); if (p) openLightbox(p.images.map(x=>({ path:x, caption:"" })), Number(pic.dataset.i)); return; }
+  const pm = e.target.closest("[data-pmenu]");
+  if (pm) { e.stopPropagation(); postMenu(pm); return; }
+  const card = e.target.closest(".post.clickable");
+  if (card && !e.target.closest("a,button")) location.hash = `#/post/${card.dataset.post}`;
+});
+function postMenu(btn) {
+  $$(".menu.pm").forEach(m => m.remove());
+  const id = btn.dataset.pmenu, p = findPost(id); if (!p) return;
+  const m = document.createElement("div"); m.className = "menu pm open";
+  m.innerHTML = `<button data-pm="link">Copy link</button>${S.user && p.author_id!==S.user.id?'<button data-pm="report">Report post</button>':''}${canDelete(p.author_id)?'<div class="sep"></div><button class="danger" data-pm="delete">Delete post</button>':''}${!S.user?'<button data-pm="report">Report post</button>':''}`;
+  btn.appendChild(m);
+  m.addEventListener("click", async e => {
+    e.stopPropagation(); const a = e.target.closest("[data-pm]")?.dataset.pm; m.remove(); if (!a) return;
+    if (a === "link") { const url = location.href.split("#")[0] + `#/post/${id}`; try { await navigator.clipboard.writeText(url); toast("Link copied", "ok"); } catch { prompt("Copy this link:", url); } }
+    if (a === "report") report("post", id);
+    if (a === "delete") deletePost(p);
+  });
+}
+document.addEventListener("click", e => { if (!e.target.closest(".menu.pm,[data-pmenu]")) $$(".menu.pm").forEach(m => m.remove()); });
+
+async function report(type, id) {
+  if (!requireAuth()) return;
+  const reason = prompt(`Why are you reporting this ${type}? (optional)`, "");
+  if (reason === null) return;
+  const { error } = await sb.from("hub_reports").insert({ target_type:type, target_id:id, reporter_id:S.user.id, reason:reason.slice(0,300) });
+  if (error && error.code === "23505") return toast("You already reported this", "ok");
+  if (error) return toast(errMsg(error), "err");
+  toast("Thanks, the admin will take a look", "ok");
+}
+async function deletePost(p) {
+  if (!confirm("Delete this post? This can't be undone.")) return;
+  if ((p.images||[]).length) await sb.storage.from(BUCKET).remove(p.images);
+  const { error } = await sb.from("hub_posts").delete().eq("id", p.id);
+  if (error) return toast(errMsg(error), "err");
+  toast("Post deleted", "ok");
+  S.feed.items = S.feed.items.filter(x => x.id !== p.id);
+  if (S.homePosts) S.homePosts = S.homePosts.filter(x => x.id !== p.id);
+  if (S.gamePosts) S.gamePosts = S.gamePosts.filter(x => x.id !== p.id);
+  $$(`[data-post="${p.id}"]`).forEach(el => el.remove());
+  if (S.postDetail?.id === p.id) closeModal();
+}
+
+/* post views: counted when a post is at least half on screen for 1 second */
+let viewObs = null;
+function observeViews(root) {
+  if (!sb || !S.community || !("IntersectionObserver" in window)) return;
+  viewObs = viewObs || new IntersectionObserver(entries => entries.forEach(en => {
+    const el = en.target;
+    if (en.isIntersecting) el._vt = setTimeout(() => { track("post", el.dataset.post, "view"); viewObs.unobserve(el); }, 1000);
+    else clearTimeout(el._vt);
+  }), { threshold:0.5 });
+  $$("[data-post]", root).forEach(el => viewObs.observe(el));
+}
+
+/* ---------- Post detail + comments ---------- */
+async function openPost(id) {
+  const m = $("#modal");
+  m.innerHTML = `<div class="sheet post-sheet"><div class="sheet-top"><span class="crumb">Community / Post</span><button class="icon-btn" data-close aria-label="Close">${ICON.x}</button></div><div style="padding:40px;text-align:center;color:var(--muted)">Loading…</div></div>`;
+  showModal();
+  if (!sb || !S.community) { m.querySelector(".sheet").lastElementChild.textContent = "Posts need the database."; return; }
+  const [p, c] = await Promise.all([
+    sb.rpc("hub_feed", { p_post:id, p_limit:1 }),
+    sb.from("hub_comments").select("id,body,created_at,author_id,author:hub_profiles(username)").eq("post_id", id).order("created_at",{ascending:true})
+  ]);
+  if (location.hash !== `#/post/${id}`) return;
+  const post = (p.data||[])[0];
+  if (!post) { m.querySelector(".sheet").lastElementChild.innerHTML = `<b>This post was deleted.</b>`; return; }
+  S.postDetail = post; S.comments = c.data || [];
+  track("post", id, "view");
+  paintPost();
+}
+function paintPost() {
+  const post = S.postDetail, m = $("#modal"); if (!post) return;
+  m.innerHTML = `<div class="sheet post-sheet" role="dialog" aria-label="Post by ${esc(post.username)}">
+    <div class="sheet-top"><span class="crumb">Community / Post</span><button class="icon-btn" data-close aria-label="Close">${ICON.x}</button></div>
+    ${postHTML(post)}
+    <div class="comments"><h4>${fmt(S.comments.length)} comment${S.comments.length===1?'':'s'}</h4>
+      <div id="cmtList">${S.comments.map(cmtHTML).join("") || '<p style="color:var(--dim);font-size:14px;margin:6px 0">No comments yet.</p>'}</div>
+      ${!S.user?`<div class="signin-cta" style="margin-top:12px;padding:12px 14px"><span>Sign in to comment.</span><button class="btn sm" data-auth="in">Sign in</button></div>`
+        : S.profile?.banned ? `<div class="banned-note" style="margin-top:12px">Your account is banned.</div>`
+        : `<form class="cbox" id="cmtForm">${avatar(uname(),"")}<textarea id="cmtText" placeholder="Write a comment…" maxlength="1000" rows="1"></textarea><button class="btn sm play" type="submit">Send</button></form>`}
+    </div></div>`;
+  const f = $("#cmtForm");
+  if (f) {
+    const t = $("#cmtText");
+    t.addEventListener("input", () => { t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight) + "px"; });
+    t.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) f.requestSubmit(); });
+    f.addEventListener("submit", async e => {
+      e.preventDefault(); if (!requireAuth()) return;
+      const body = t.value.trim(); if (!body) return;
+      const b = f.querySelector("button"); b.disabled = true;
+      const { data, error } = await sb.from("hub_comments").insert({ post_id:post.id, author_id:S.user.id, body }).select("id,body,created_at,author_id").single();
+      b.disabled = false;
+      if (error) return toast(errMsg(error), "err");
+      S.comments.push({ ...data, author:{ username:uname() } });
+      findPostsAll(post.id).forEach(p => p.comments = Number(p.comments) + 1);
+      paintPost(); $("#cmtText")?.focus();
+      const list = $("#cmtList"); list?.lastElementChild?.scrollIntoView({ block:"nearest" });
+    });
+  }
+}
+function cmtHTML(c) {
+  const name = c.author?.username || "deleted";
+  return `<div class="cmt" data-cmt="${esc(c.id)}">${avatar(name,"sm")}<div class="c-main">
+    <div class="c-head"><b>${esc(name)}</b><small>${ago(c.created_at)}</small>
+      <span class="c-tools">${S.user && c.author_id!==S.user.id?`<button data-creport="${esc(c.id)}">Report</button>`:''}${canDelete(c.author_id)?`<button data-cdel="${esc(c.id)}">Delete</button>`:''}</span></div>
+    <p>${linkify(c.body)}</p></div></div>`;
+}
+$("#modal").addEventListener("click", async e => {
+  const r = e.target.closest("[data-creport]"); if (r) return report("comment", r.dataset.creport);
+  const d = e.target.closest("[data-cdel]");
+  if (d) {
+    if (!confirm("Delete this comment?")) return;
+    const { error } = await sb.from("hub_comments").delete().eq("id", d.dataset.cdel);
+    if (error) return toast(errMsg(error), "err");
+    S.comments = S.comments.filter(c => c.id !== d.dataset.cdel);
+    findPostsAll(S.postDetail.id).forEach(p => p.comments = Math.max(0, Number(p.comments) - 1));
+    paintPost(); toast("Comment deleted", "ok");
+  }
+});
+
 /* ---------- Game detail ---------- */
+function showModal() { const m = $("#modal"); m.classList.add("open"); m.setAttribute("aria-hidden","false"); document.body.classList.add("noscroll"); m.scrollTop = 0; }
+function closeModal() { location.hash = S.baseHash || "#/"; }
+function hideModal() {
+  const m = $("#modal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); m.innerHTML = "";
+  if (!$("#authModal").classList.contains("open")) document.body.classList.remove("noscroll");
+  S.detail.slug = null; S.postDetail = null;
+}
 function openDetail(slug, idx=0) {
   const g = S.games.find(x => x.slug === slug);
   if (!g) { location.hash = "#/"; return; }
   S.detail = { slug, idx };
+  track("game", g.id, "view");
+  const s = st(g);
   const m = $("#modal");
   m.innerHTML = `<div class="sheet" style="${gStyle(g)}" role="dialog" aria-label="${esc(g.title)}">
     <div class="sheet-top"><span class="crumb">Games / ${esc(g.title)}</span>
@@ -471,24 +1227,38 @@ function openDetail(slug, idx=0) {
         <h2>${esc(g.title)}</h2>
         ${g.tagline?`<p class="tagline">${esc(g.tagline)}</p>`:''}
         <div class="tags" style="display:flex;flex-wrap:wrap;gap:6px">${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+        ${S.community?`<div class="stat-tiles"><div><b>${fmt(s.views_all)}</b><small>Views</small></div><div><b>${fmt(s.plays_all)}</b><small>Plays</small></div><div><b>${fmt(s.likes_all)}</b><small>Likes</small></div></div>`:''}
         <p class="desc">${esc(g.description)}</p>
-        <div class="play-wrap">${playBtn(g)}${g.play_url?`<span class="note">Opens in a new tab</span>`:''}</div>
+        <div class="play-wrap"><div class="play-row">${playBtn(g)}${S.community?`<button class="likebtn big ${s.liked?'on':''}" data-like="game:${esc(g.id)}" aria-pressed="${s.liked}" aria-label="Like ${esc(g.title)}">${ICON.heart}<span class="n">${fmt(s.likes_all)}</span></button>`:''}</div>${g.play_url?`<span class="note">Opens in a new tab</span>`:''}</div>
         ${g.mature?`<div class="notice" style="margin:0">Mature content: violence and dark themes. Intended for players 18+.</div>`:''}
       </div>
-    </div></div>`;
-  m.classList.add("open"); m.setAttribute("aria-hidden","false");
-  document.body.classList.add("noscroll");
-  m.scrollTop = 0;
+    </div>
+    ${S.community?`<div class="game-posts"><div class="gp-head"><h3>Posts about ${esc(g.title)}</h3><a class="btn sm" href="#/community" data-postabout="${esc(g.id)}">Write a post</a></div><div class="feed" id="gamePosts"><div class="feed-empty">Loading…</div></div></div>`:''}
+  </div>`;
+  showModal();
   renderViewer();
+  if (S.community) loadGamePosts(g);
 }
+async function loadGamePosts(g) {
+  const { data } = await sb.rpc("hub_feed", { p_sort:"latest", p_period:"all", p_game:g.id, p_limit:3, p_offset:0 });
+  const host = $("#gamePosts"); if (!host) return;
+  S.gamePosts = data || [];
+  host.innerHTML = S.gamePosts.length ? S.gamePosts.map(p => postHTML(p, { clickable:true })).join("") + `<a class="more" href="#/community" data-fgame-link="${esc(g.id)}" style="font-size:13px;color:var(--muted);font-weight:600;align-self:flex-start">See all posts →</a>`
+    : `<div class="feed-empty" style="padding:24px">No posts about ${esc(g.title)} yet.</div>`;
+  observeViews(host);
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-postabout],[data-fgame-link]"); if (!a) return;
+  const id = a.dataset.postabout || a.dataset.fgameLink;
+  S.feed.game = id; S.feed.items = []; S.feed.done = false;
+  if (a.dataset.postabout) S.draft.game = id;
+  S.baseHash = "#/community";
+});
 function renderViewer() {
   const g = S.games.find(x => x.slug === S.detail.slug); if (!g) return;
   const shots = shotsOf(g);
   const host = $("#dv"); if (!host) return;
-  if (!shots.length) {
-    host.innerHTML = `<div class="stage">${coverHTML(g, null)}</div><p class="caption">No screenshots yet.</p>`;
-    return;
-  }
+  if (!shots.length) { host.innerHTML = `<div class="stage">${coverHTML(g, null)}</div><p class="caption">No screenshots yet.</p>`; return; }
   const i = Math.max(0, Math.min(S.detail.idx, shots.length-1)); S.detail.idx = i;
   const s = shots[i];
   host.innerHTML = `<div class="stage">
@@ -499,27 +1269,21 @@ function renderViewer() {
     ${shots.length>1?`<div class="thumbs">${shots.map((x,j)=>`<button class="${j===i?'on':''}" data-idx="${j}" aria-label="Screenshot ${j+1}"><img src="${esc(imgUrl(x.path))}" alt="" loading="lazy"></button>`).join("")}</div>`:''}`;
   const on = host.querySelector(".thumbs .on"); if (on) on.scrollIntoView({block:"nearest",inline:"center"});
 }
-function closeDetail() {
-  const m = $("#modal"); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); m.innerHTML = "";
-  document.body.classList.remove("noscroll"); S.detail.slug = null;
-}
 $("#modal").addEventListener("click", e => {
-  if (e.target.id === "modal" || e.target.closest("[data-close]")) { goHome(); return; }
-  const st = e.target.closest("[data-step]");
-  if (st) { const g = S.games.find(x=>x.slug===S.detail.slug); const n = shotsOf(g).length; S.detail.idx = (S.detail.idx + Number(st.dataset.step) + n) % n; renderViewer(); return; }
+  if (e.target.id === "modal" || e.target.closest("[data-close]")) { closeModal(); return; }
+  if (!S.detail.slug) return;
+  const stp = e.target.closest("[data-step]");
+  if (stp) { const g = S.games.find(x=>x.slug===S.detail.slug); const n = shotsOf(g).length; S.detail.idx = (S.detail.idx + Number(stp.dataset.step) + n) % n; renderViewer(); return; }
   const th = e.target.closest(".thumbs [data-idx]");
   if (th) { S.detail.idx = Number(th.dataset.idx); renderViewer(); return; }
   const z = e.target.closest("[data-zoom]");
   if (z) { const g = S.games.find(x=>x.slug===S.detail.slug); openLightbox(shotsOf(g), Number(z.dataset.zoom)); }
 });
-function goHome(){ if (location.hash !== "#/" ) location.hash = "#/"; else closeDetail(); }
-
-/* swipe on the detail viewer */
 let tx = null;
 $("#modal").addEventListener("touchstart", e => { if (e.target.closest(".stage")) tx = e.touches[0].clientX; }, {passive:true});
 $("#modal").addEventListener("touchend", e => {
   if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
-  if (Math.abs(dx) < 45) return;
+  if (Math.abs(dx) < 45 || !S.detail.slug) return;
   const g = S.games.find(x=>x.slug===S.detail.slug); const n = shotsOf(g).length; if (n<2) return;
   S.detail.idx = (S.detail.idx + (dx<0?1:-1) + n) % n; renderViewer();
 });
@@ -528,7 +1292,7 @@ $("#modal").addEventListener("touchend", e => {
 function openLightbox(list, idx) { S.lb = { list, idx }; $("#lightbox").classList.add("open"); renderLB(); }
 function renderLB() {
   const { list, idx } = S.lb; const s = list[idx];
-  $("#lightbox").innerHTML = `<img src="${esc(imgUrl(s.path))}" alt="${esc(s.caption||'Screenshot')}">
+  $("#lightbox").innerHTML = `<img src="${esc(imgUrl(s.path))}" alt="${esc(s.caption||'Picture')}">
     <button class="x" data-lb="close" aria-label="Close">${ICON.x}</button>
     ${list.length>1?`<button class="nav prev" data-lb="-1" aria-label="Previous">${ICON.l}</button><button class="nav next" data-lb="1" aria-label="Next">${ICON.r}</button>`:''}
     <div class="lb-cap">${esc(s.caption||'')}${list.length>1?` <span style="color:var(--dim);font-family:var(--mono);font-size:12px;margin-left:8px">${idx+1}/${list.length}</span>`:''}</div>`;
@@ -546,72 +1310,60 @@ document.addEventListener("keydown", e => {
     if (e.key==="ArrowRight"||e.key==="ArrowLeft") { const n=S.lb.list.length; S.lb.idx=(S.lb.idx+(e.key==="ArrowRight"?1:-1)+n)%n; renderLB(); }
     return;
   }
-  if (S.detail.slug) {
-    if (e.key==="Escape") goHome();
-    const g = S.games.find(x=>x.slug===S.detail.slug); const n = g ? shotsOf(g).length : 0;
-    if (n>1 && (e.key==="ArrowRight"||e.key==="ArrowLeft")) { S.detail.idx=(S.detail.idx+(e.key==="ArrowRight"?1:-1)+n)%n; renderViewer(); }
+  if ($("#authModal").classList.contains("open")) { if (e.key==="Escape") closeAuth(); return; }
+  if ($("#modal").classList.contains("open")) {
+    if (e.key==="Escape" && !e.target.matches("textarea,input")) closeModal();
+    if (S.detail.slug && !e.target.matches("textarea,input")) {
+      const g = S.games.find(x=>x.slug===S.detail.slug); const n = g ? shotsOf(g).length : 0;
+      if (n>1 && (e.key==="ArrowRight"||e.key==="ArrowLeft")) { S.detail.idx=(S.detail.idx+(e.key==="ArrowRight"?1:-1)+n)%n; renderViewer(); }
+    }
   }
-  if ((e.key==="Enter"||e.key===" ") && e.target.matches("[data-open][role=button]")) { e.preventDefault(); e.target.click(); }
+  if ((e.key==="Enter"||e.key===" ") && e.target.matches("[data-open][role=button], .post.clickable")) { e.preventDefault(); e.target.click(); }
 });
 
-/* open game from cards/hero */
-app.addEventListener("click", e => {
+/* open game from cards/hero; segmented controls; feed filters */
+document.addEventListener("click", e => {
   const o = e.target.closest("[data-open]");
-  if (o && !S.adminView) { const idx = o.dataset.idx ? `/${o.dataset.idx}` : ""; location.hash = `#/game/${o.dataset.open}${idx}`; }
+  if (o && !e.target.closest("a,button:not([data-open])") && S.page !== "admin") { location.hash = `#/game/${o.dataset.open}${o.dataset.idx ? "/" + o.dataset.idx : ""}`; return; }
+  const sg = e.target.closest("[data-seg]");
+  if (sg) {
+    const name = sg.dataset.seg, v = sg.dataset.v;
+    if (name === "homeGamePeriod") { S.homeGamePeriod = v; renderHome(); }
+    if (name === "homePostPeriod") { S.homePostPeriod = v; $$('[data-seg="homePostPeriod"]').forEach(b => b.classList.toggle("on", b.dataset.v === v)); loadHomePosts(); }
+    if (name === "gamesSort") { S.gamesSort = v; renderGames(); }
+    if (name === "feedSort") { S.feed.sort = v === "latest" ? "latest" : "trending"; S.feed.period = v === "latest" ? "all" : v; $$('[data-seg="feedSort"]').forEach(b => b.classList.toggle("on", b.dataset.v === v)); loadFeed(true); }
+    if (name === "adminTab") { S.adminTab = v; renderAdmin(); }
+    return;
+  }
+  const fg = e.target.closest("[data-fgame]");
+  if (fg) { S.feed.game = fg.dataset.fgame || null; $$("[data-fgame]").forEach(b => b.classList.toggle("on", (b.dataset.fgame||null) === S.feed.game)); loadFeed(true); return; }
+  if (e.target.closest("#loadMore")) loadFeed(false);
 });
 
 /* =====================================================================
    ADMIN
    ===================================================================== */
-async function refreshSession() {
-  if (!sb) { S.user=null; S.isAdmin=false; return; }
-  const { data } = await sb.auth.getSession();
-  S.user = data?.session?.user || null;
-  S.isAdmin = false;
-  if (S.user) {
-    const { data: a, error } = await sb.from("hub_admins").select("user_id").eq("user_id", S.user.id).maybeSingle();
-    S.isAdmin = !error && !!a;
-  }
-}
-
 function renderAdmin() {
   if (!sb) {
     app.innerHTML = `<div class="wrap admin"><h1>Admin</h1><p class="sub">Manage games and screenshots.</p>
-      <div class="panel" style="max-width:640px">
-        <div class="notice warn">The database isn't connected yet, so the admin panel can't save anything.</div>
+      <div class="panel" style="max-width:640px"><div class="notice warn">The database isn't connected yet, so the admin panel can't save anything.</div>
         <ol style="margin:0;padding-left:20px;color:var(--muted);line-height:1.9">
-          <li>In Supabase, open <b>SQL Editor</b>, paste <code>setup.sql</code>, and press <b>Run</b>.</li>
-          <li>Open <b>Project Settings → API</b> and copy the <b>Project URL</b> and <b>anon / publishable key</b>.</li>
-          <li>Paste them into <code>HUB_CONFIG</code> near the top of <code>index.html</code>, then upload it to GitHub.</li>
+          <li>In Supabase, open <b>SQL Editor</b>, run <code>setup.sql</code>, then <code>setup-v2.sql</code>.</li>
+          <li>Copy the <b>Project URL</b> and <b>publishable key</b> into <code>HUB_CONFIG</code> at the top of <code>index.html</code>.</li>
         </ol></div></div>`;
     return;
   }
   if (!S.user) {
-    app.innerHTML = `<div class="wrap admin"><div class="panel login">
-      <h1 style="font-size:24px">Admin login</h1><p class="sub" style="margin-bottom:18px">Only the hub owner can sign in here.</p>
-      <form id="loginForm" autocomplete="on">
-        <div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="username" required></div>
-        <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password" required></div>
-        <button class="btn play" style="width:100%" type="submit">Sign in</button>
-      </form></div></div>`;
-    $("#loginForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "Signing in…";
-      const { error } = await sb.auth.signInWithPassword({ email: $("#em").value.trim(), password: $("#pw").value });
-      if (error) { toast(error.message, "err"); btn.disabled=false; btn.textContent="Sign in"; return; }
-      await refreshSession(); renderAdmin();
-    });
+    app.innerHTML = `<div class="wrap admin"><div class="panel login"><h1 style="font-size:24px">Admin</h1><p class="sub" style="margin-bottom:18px">Sign in with the owner account.</p><button class="btn play" style="width:100%" data-auth="in">Sign in</button></div></div>`;
     return;
   }
   if (!S.isAdmin) {
     app.innerHTML = `<div class="wrap admin"><div class="panel login" style="max-width:560px">
-      <h1 style="font-size:24px">Not an admin yet</h1>
-      <p class="sub">You're signed in as <b>${esc(S.user.email)}</b>, but this account isn't on the admin list.</p>
-      <div class="notice">Run this once in Supabase → SQL Editor:<br><br><code>insert into public.hub_admins (user_id) values ('${esc(S.user.id)}');</code></div>
-      <div style="display:flex;gap:8px"><button class="btn" id="recheck">I've done it — check again</button><button class="btn ghost" id="logout">Sign out</button></div>
-    </div></div>`;
+      <h1 style="font-size:24px">Not an admin</h1>
+      <p class="sub">You're signed in as <b>${esc(uname())}</b>, but this account isn't on the admin list.</p>
+      <div class="notice">If this is the owner account, run this once in Supabase → SQL Editor:<br><br><code>insert into public.hub_admins (user_id) values ('${esc(S.user.id)}');</code></div>
+      <button class="btn" id="recheck">I've done it — check again</button></div></div>`;
     $("#recheck").onclick = async () => { await refreshSession(); renderAdmin(); };
-    $("#logout").onclick = signOut;
     return;
   }
   if (!S.online) {
@@ -619,23 +1371,30 @@ function renderAdmin() {
     $("#retry").onclick = async () => { await loadGames(); renderAdmin(); };
     return;
   }
-  if (!S.editId || !S.games.find(g=>g.id===S.editId)) S.editId = S.games[0]?.id || null;
-  const g = S.games.find(x=>x.id===S.editId);
+  const tab = S.adminTab;
   app.innerHTML = `<div class="wrap admin">
     <h1>Admin</h1><p class="sub">Changes go live for everyone as soon as you save.</p>
-    <div class="admin-grid">
+    <div class="admin-tabs">${seg("adminTab",[["games","Games"],["reports",`Reports${S.reportCount?` (${S.reportCount})`:''}`],["players","Players"]],tab)}</div>
+    <div id="adminBody"></div></div>`;
+  if (tab === "games") renderAdminGames();
+  if (tab === "reports") renderAdminReports();
+  if (tab === "players") renderAdminPlayers();
+}
+
+function renderAdminGames() {
+  if (!S.editId || !S.games.find(g=>g.id===S.editId)) S.editId = S.games[0]?.id || null;
+  const g = S.games.find(x=>x.id===S.editId);
+  $("#adminBody").innerHTML = `<div class="admin-grid">
       <aside class="panel">
         <div class="glist">${S.games.map(x=>`<button class="gitem ${x.id===S.editId?'on':''}" data-pick="${x.id}">
             <span class="mini">${coverHTML(x)}</span><span><b>${esc(x.title)}</b><small>${esc(x.status)} · ${(x.screenshots||[]).length} shots</small></span></button>`).join("")}
         </div>
         <button class="btn sm" id="addGame" style="width:100%;margin-top:10px">+ Add game</button>
-        <div class="whoami"><span>${esc(S.user.email)}</span><button class="btn xs ghost" id="logout">Sign out</button></div>
       </aside>
       <section class="panel" id="editor">${g ? editorHTML(g) : '<div class="empty">No games. Click “Add game”.</div>'}</section>
-    </div></div>`;
-  $("#logout").onclick = signOut;
+    </div>`;
   $("#addGame").onclick = addGame;
-  app.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { S.editId = b.dataset.pick; renderAdmin(); });
+  $$("[data-pick]").forEach(b => b.onclick = () => { S.editId = b.dataset.pick; renderAdminGames(); });
   if (g) wireEditor(g);
 }
 
@@ -662,7 +1421,6 @@ function editorHTML(g) {
     <label class="check"><input type="checkbox" name="mature" ${g.mature?'checked':''}> Mature content (shows an 18+ badge)</label>
     <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn play" type="submit" id="saveBtn">Save changes</button></div>
   </form>
-
   <div class="section-label"><span>Screenshots</span><span class="count" style="font-family:var(--mono);font-size:12px;color:var(--dim)">${shots.length}</span></div>
   <label class="drop" id="drop">${ICON.up.replace('<svg','<svg style="width:26px;height:26px;margin:0 auto 6px;display:block"')}
     <b>Click to choose pictures</b> or drag them here
@@ -702,33 +1460,31 @@ function wireEditor(g) {
     const b = $("#saveBtn"); b.disabled = true; b.textContent = "Saving…";
     const { error } = await sb.from("hub_games").update(row).eq("id", g.id);
     b.disabled = false; b.textContent = "Save changes";
-    if (error) return toast(error.code==="23505" ? "That link name is already used by another game." : error.message, "err");
+    if (error) return toast(error.code==="23505" ? "That link name is already used by another game." : errMsg(error), "err");
     toast("Saved", "ok"); await reloadAdmin();
   });
   $("#delGame").onclick = async () => {
     const typed = prompt(`Delete "${g.title}" and all its screenshots?\nThis can't be undone. Type the game title to confirm:`);
     if (typed === null) return;
     if (typed.trim() !== g.title) return toast("Title didn't match — nothing deleted.", "err");
-    const paths = (g.screenshots||[]).map(s=>s.path);
+    const paths = (g.screenshots||[]).map(s=>s.path).filter(p => !isRepoImg(p));
     if (paths.length) await sb.storage.from(BUCKET).remove(paths);
     const { error } = await sb.from("hub_games").delete().eq("id", g.id);
-    if (error) return toast(error.message, "err");
+    if (error) return toast(errMsg(error), "err");
     toast("Game deleted", "ok"); S.editId = null; await reloadAdmin();
   };
-
   const drop = $("#drop"), file = $("#file");
   file.onchange = () => { if (file.files.length) uploadShots(g, [...file.files]); file.value = ""; };
   ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => { const fs = [...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)); if (fs.length) uploadShots(g, fs); });
-
-  app.querySelectorAll("[data-cap]").forEach(inp => inp.addEventListener("change", async () => {
+  $$("[data-cap]").forEach(inp => inp.addEventListener("change", async () => {
     const { error } = await sb.from("hub_screenshots").update({ caption: inp.value.trim() }).eq("id", inp.dataset.cap);
-    if (error) return toast(error.message, "err");
+    if (error) return toast(errMsg(error), "err");
     const s = g.screenshots.find(x=>x.id===inp.dataset.cap); if (s) s.caption = inp.value.trim();
     toast("Caption saved", "ok");
   }));
-  app.querySelectorAll(".shot [data-act]").forEach(b => b.onclick = () => shotAction(g, b.closest(".shot").dataset.sid, b.dataset.act, b));
+  $$(".shot [data-act]").forEach(b => b.onclick = () => shotAction(g, b.closest(".shot").dataset.sid, b.dataset.act, b));
 }
 
 async function shotAction(g, sid, act, btn) {
@@ -744,17 +1500,16 @@ async function shotAction(g, sid, act, btn) {
     error = results.find(r=>r.error)?.error || null;
   } else if (act === "del") {
     if (!confirm("Delete this screenshot? This can't be undone.")) { btn.disabled=false; return; }
-    const r1 = await sb.storage.from(BUCKET).remove([s.path]);
-    if (r1.error) console.warn(r1.error);
+    if (!isRepoImg(s.path)) { const r1 = await sb.storage.from(BUCKET).remove([s.path]); if (r1.error) console.warn(r1.error); }
     ({ error } = await sb.from("hub_screenshots").delete().eq("id", s.id));
     if (!error && g.cover_path === s.path) await sb.from("hub_games").update({ cover_path: null }).eq("id", g.id);
   }
-  if (error) { btn.disabled=false; return toast(error.message, "err"); }
+  if (error) { btn.disabled=false; return toast(errMsg(error), "err"); }
   toast(act==="del" ? "Screenshot deleted" : act==="cover" ? "Cover updated" : "Order updated", "ok");
   await reloadAdmin();
 }
 
-/* shrink big images in the browser before upload (keeps storage small and pages fast) */
+/* shrink big images in the browser before upload */
 function compressImage(file, maxW=1920, quality=0.86) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -774,7 +1529,6 @@ function compressImage(file, maxW=1920, quality=0.86) {
     img.src = url;
   });
 }
-
 async function uploadShots(g, files) {
   const prog = $("#prog"), bar = prog.querySelector("i");
   prog.style.display = "block"; bar.style.width = "0";
@@ -791,56 +1545,155 @@ async function uploadShots(g, files) {
       const ins = await sb.from("hub_screenshots").insert({ game_id:g.id, path, caption:"", sort: sort++ });
       if (ins.error) { await sb.storage.from(BUCKET).remove([path]); throw ins.error; }
       ok++;
-    } catch (e) { toast(e.message || String(e), "err"); }
+    } catch (e) { toast(errMsg(e), "err"); }
     bar.style.width = `${Math.round((k+1)/files.length*100)}%`;
   }
   if (ok) toast(`Uploaded ${ok} screenshot${ok>1?'s':''}`, "ok");
   await reloadAdmin();
 }
-
 async function addGame() {
   const base = "new-game"; let slug = base, n = 2;
   while (S.games.some(g=>g.slug===slug)) slug = `${base}-${n++}`;
   const sort = Math.max(0, ...S.games.map(g=>g.sort||0)) + 1;
   const { data, error } = await sb.from("hub_games").insert({ slug, title:"New Game", tagline:"", description:"", tags:[], status:"In development", play_url:"", accent:"#60a5fa", sort }).select().single();
-  if (error) return toast(error.message, "err");
+  if (error) return toast(errMsg(error), "err");
   S.editId = data.id; toast("Game added — fill in its details", "ok"); await reloadAdmin();
 }
-
 async function reloadAdmin() { await loadGames(); renderAdmin(); }
-async function signOut() { await sb.auth.signOut(); S.user=null; S.isAdmin=false; renderAdmin(); }
+
+/* ---------- Admin: reports ---------- */
+async function renderAdminReports() {
+  const host = $("#adminBody");
+  if (!S.community) { host.innerHTML = `<div class="notice warn">Run <code>setup-v2.sql</code> first.</div>`; return; }
+  host.innerHTML = `<div class="panel">Loading reports…</div>`;
+  const { data: reps, error } = await sb.from("hub_reports").select("id,target_type,target_id,reason,created_at,reporter:hub_profiles(username)").order("created_at",{ascending:false});
+  if (error) { host.innerHTML = `<div class="notice warn">${esc(errMsg(error))}</div>`; return; }
+  const postIds = [...new Set(reps.filter(r=>r.target_type==="post").map(r=>r.target_id))];
+  const cmtIds = [...new Set(reps.filter(r=>r.target_type==="comment").map(r=>r.target_id))];
+  const [ps, cs] = await Promise.all([
+    postIds.length ? sb.from("hub_posts").select("id,body,images,author_id,author:hub_profiles(username,banned)").in("id", postIds) : { data:[] },
+    cmtIds.length ? sb.from("hub_comments").select("id,body,post_id,author_id,author:hub_profiles(username,banned)").in("id", cmtIds) : { data:[] }
+  ]);
+  const content = {}; (ps.data||[]).forEach(p => content["post:"+p.id] = p); (cs.data||[]).forEach(c => content["comment:"+c.id] = c);
+  // group by target
+  const groups = {};
+  reps.forEach(r => { const k = r.target_type + ":" + r.target_id; (groups[k] = groups[k] || { type:r.target_type, id:r.target_id, reps:[] }).reps.push(r); });
+  const list = Object.values(groups);
+  S.reportCount = list.length;
+  if (!list.length) { host.innerHTML = `<div class="panel"><div class="feed-empty" style="border:0"><b>No reports</b>All clear.</div></div>`; return; }
+  host.innerHTML = `<div class="reports">${list.map(gp => {
+    const c = content[gp.type+":"+gp.id];
+    return `<div class="report" data-rk="${esc(gp.type)}:${esc(gp.id)}">
+      <div class="r-top"><span class="badge ${gp.type==="post"?'s-dev':'s-beta'}">${gp.type}</span>
+        ${c?`by <b>${esc(c.author?.username||"?")}</b>${c.author?.banned?'<span class="pill-banned">banned</span>':''}`:'<i>already deleted</i>'}
+        · reported ${gp.reps.length}× · ${ago(gp.reps[0].created_at)}</div>
+      ${c?`<blockquote>${esc(c.body || "(pictures only)")}${(c.images||[]).length?`\n\n[${c.images.length} picture${c.images.length>1?'s':''}]`:''}</blockquote>`:''}
+      <div style="font-size:13px;color:var(--muted)">${gp.reps.map(r=>`<div>• <b>${esc(r.reporter?.username||"?")}</b>: ${esc(r.reason||"(no reason)")}</div>`).join("")}</div>
+      <div class="r-actions">
+        ${c?`<a class="btn xs" href="#/post/${esc(gp.type==="post"?gp.id:c.post_id)}">Open</a>
+             <button class="btn xs danger" data-rdel>Delete ${gp.type}</button>
+             ${c.author&&!c.author.banned?`<button class="btn xs danger" data-rban="${esc(c.author_id)}">Ban ${esc(c.author.username)}</button>`:''}`:''}
+        <button class="btn xs" data-rdismiss>Dismiss</button></div></div>`; }).join("")}</div>`;
+  host.onclick = async e => {
+    const box = e.target.closest("[data-rk]"); if (!box) return;
+    const [type, id] = box.dataset.rk.split(":");
+    if (e.target.closest("[data-rdel]")) {
+      if (!confirm(`Delete this ${type}?`)) return;
+      const c = content[type+":"+id];
+      if (type === "post" && (c?.images||[]).length) await sb.storage.from(BUCKET).remove(c.images);
+      const { error } = await sb.from(type==="post"?"hub_posts":"hub_comments").delete().eq("id", id);
+      if (error) return toast(errMsg(error), "err");
+      await sb.from("hub_reports").delete().eq("target_type", type).eq("target_id", id);
+      toast("Deleted", "ok"); renderAdminReports();
+    }
+    const bn = e.target.closest("[data-rban]");
+    if (bn) { if (await setBan(bn.dataset.rban, true)) renderAdminReports(); }
+    if (e.target.closest("[data-rdismiss]")) {
+      const { error } = await sb.from("hub_reports").delete().eq("target_type", type).eq("target_id", id);
+      if (error) return toast(errMsg(error), "err");
+      toast("Report dismissed", "ok"); renderAdminReports();
+    }
+  };
+  const tabBtn = $('[data-seg="adminTab"][data-v="reports"]'); if (tabBtn) tabBtn.textContent = `Reports (${list.length})`;
+}
+async function setBan(userId, banned) {
+  if (userId === S.user.id) { toast("You can't ban yourself", "err"); return false; }
+  if (banned && !confirm("Ban this player? They can still look, but can't post, like or comment.")) return false;
+  const { error } = await sb.from("hub_profiles").update({ banned }).eq("id", userId);
+  if (error) { toast(errMsg(error), "err"); return false; }
+  toast(banned ? "Player banned" : "Player unbanned", "ok"); return true;
+}
+
+/* ---------- Admin: players ---------- */
+async function renderAdminPlayers(q="") {
+  const host = $("#adminBody");
+  if (!S.community) { host.innerHTML = `<div class="notice warn">Run <code>setup-v2.sql</code> first.</div>`; return; }
+  host.innerHTML = `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+      <input class="input search" id="pq" placeholder="Search username…" value="${esc(q)}"><span class="hint" id="pcount" style="color:var(--dim);font-size:13px"></span></div>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Player</th><th>Joined</th><th>Posts</th><th></th></tr></thead><tbody id="pbody"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></div>`;
+  let query = sb.from("hub_profiles").select("id,username,banned,created_at").order("created_at",{ascending:false}).limit(200);
+  if (q) query = query.ilike("username", `%${q.replace(/[%_]/g, m => "\\" + m)}%`);
+  const [{ data, error }, posts] = await Promise.all([query, sb.from("hub_posts").select("author_id")]);
+  if (error) { $("#pbody").innerHTML = `<tr><td colspan="4">${esc(errMsg(error))}</td></tr>`; return; }
+  const pc = {}; (posts.data||[]).forEach(p => pc[p.author_id] = (pc[p.author_id]||0) + 1);
+  $("#pcount").textContent = `${data.length} player${data.length===1?'':'s'}`;
+  $("#pbody").innerHTML = data.map(p => `<tr>
+    <td><span class="who">${avatar(p.username,"sm")}<b>${esc(p.username)}</b>${p.banned?'<span class="pill-banned">banned</span>':''}${p.id===S.user.id?' <span class="hint" style="color:var(--dim);font-size:12px">(you)</span>':''}</span></td>
+    <td style="color:var(--muted)">${new Date(p.created_at).toLocaleDateString()}</td>
+    <td style="color:var(--muted)">${pc[p.id]||0}</td>
+    <td style="text-align:right">${p.id===S.user.id?'':`<button class="btn xs ${p.banned?'':'danger'}" data-ban="${esc(p.id)}" data-v="${p.banned?0:1}">${p.banned?'Unban':'Ban'}</button>`}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--dim)">No players found.</td></tr>`;
+  let tmr; $("#pq").addEventListener("input", e => { clearTimeout(tmr); tmr = setTimeout(() => { renderAdminPlayers(e.target.value.trim()); setTimeout(()=>{ const i=$("#pq"); i.focus(); i.setSelectionRange(i.value.length,i.value.length); },0); }, 350); });
+  host.onclick = async e => { const b = e.target.closest("[data-ban]"); if (b && await setBan(b.dataset.ban, b.dataset.v === "1")) renderAdminPlayers($("#pq").value.trim()); };
+}
 
 /* =====================================================================
    ROUTER
    ===================================================================== */
+function renderPage(page) {
+  S.page = page;
+  $$("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === page));
+  if (page === "home") renderHome();
+  else if (page === "games") renderGames();
+  else if (page === "community") renderCommunity();
+  else if (page === "admin") renderAdmin();
+}
+function rerender() {
+  if (S.page === "community") { S.feed.items = []; S.feed.done = false; }
+  renderPage(S.page);
+  if (S.detail.slug) openDetail(S.detail.slug, S.detail.idx);
+  else if (S.postDetail) paintPost();
+}
+const PAGES = { "":"home", "games":"games", "community":"community", "admin":"admin" };
 async function route() {
   const h = location.hash || "#/";
-  const isAdmin = h.startsWith("#/admin");
-  S.adminView = isAdmin;
-  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === (isAdmin ? "admin" : "home")));
   closeLB();
-  if (isAdmin) {
-    closeDetail();
-    app.innerHTML = `<div class="wrap admin"><p class="sub">Loading…</p></div>`;
-    await refreshSession(); renderAdmin(); window.scrollTo(0,0); return;
+  const mGame = h.match(/^#\/game\/([a-z0-9-]+)(?:\/(\d+))?/);
+  const mPost = h.match(/^#\/post\/([0-9a-zA-Z-]{8,40})/);
+  if (mGame || mPost) {
+    if (!S.page) renderPage("home");
+    if (mGame) openDetail(mGame[1], Number(mGame[2]||0));
+    else { S.detail.slug = null; openPost(mPost[1]); }
+    return;
   }
-  const m = h.match(/^#\/game\/([a-z0-9-]+)(?:\/(\d+))?/);
-  if (!app.querySelector(".hero, .grid, .empty")) renderHome();
-  if (m) openDetail(m[1], Number(m[2]||0)); else closeDetail();
+  hideModal();
+  const key = (h.replace(/^#\/?/, "").split("/")[0]) || "";
+  const page = PAGES[key] || "home";
+  S.baseHash = page === "home" ? "#/" : `#/${page}`;
+  if (page !== S.page || !app.firstElementChild || page === "admin") { renderPage(page); window.scrollTo(0,0); }
 }
-
 window.addEventListener("hashchange", route);
-document.addEventListener("visibilitychange", () => {});
 $("#yr").textContent = new Date().getFullYear();
 $("#siteName").textContent = CFG.SITE_NAME || "Pockzet Games";
 document.title = CFG.SITE_NAME || "Pockzet Games";
 
 (async () => {
   renderHome();
-  await loadGames(); updateConn();
-  if (!(location.hash||"").startsWith("#/admin")) renderHome();
+  await Promise.all([loadGames(), refreshSession()]);
+  if (S.user) await loadStats(); // reload so "liked" reflects the signed-in player
+  updateConn();
+  S.page = null;
   route();
-  if (sb) sb.auth.onAuthStateChange(() => {});
+  if (sb) sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT" || ev === "TOKEN_REFRESHED") return; });
 })();
 })();
 </script>
