@@ -158,7 +158,8 @@ main{flex:1}
 .icon-btn{margin-left:auto;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:transparent;border:1px solid var(--line2);cursor:pointer}
 .icon-btn:hover{background:rgba(255,255,255,.06)}
 .icon-btn svg{width:18px;height:18px}
-.detail{display:grid;grid-template-columns:1.6fr 1fr;gap:0}
+.detail{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0}
+.detail>*{min-width:0}
 .viewer{padding:16px;border-right:1px solid var(--line)}
 .stage{position:relative;border-radius:12px;overflow:hidden;background:#05060a;border:1px solid var(--line)}
 .stage .cover img{cursor:zoom-in}
@@ -263,7 +264,7 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
 @media (max-width:900px){
   .hero .wrap{grid-template-columns:1fr;gap:26px;padding:30px 0 40px}
   .hero-art-wrap{order:-1}
-  .detail{grid-template-columns:1fr}
+  .detail{grid-template-columns:minmax(0,1fr)}
   .viewer{border-right:0;border-bottom:1px solid var(--line)}
   .admin-grid{grid-template-columns:1fr}
   .stage .nav{opacity:1}
@@ -483,6 +484,56 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
   .stat-tiles b{font-size:17px}
   .auth-sheet{margin-top:0}
 }
+
+/* =================== v3: age ratings =================== */
+.rate{--rc:#64748b;--rt:#fff;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;border-radius:8px;color:var(--rt);background:var(--rc);font-family:var(--display);font-weight:700;line-height:1;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 4px 14px -6px var(--rc);letter-spacing:.01em;text-decoration:none}
+.rate.sm{flex-direction:row;height:24px;min-width:36px;padding:0 7px;font-size:13px;border-radius:6px}
+.rate.md{width:46px;height:52px;border-radius:9px}
+.rate.md b{font-size:19px}.rate.md small{font-size:7.5px;letter-spacing:.14em;opacity:.85;margin-bottom:3px}.rate.md em{font-size:6.5px;letter-spacing:.16em;font-style:normal;opacity:.75;margin-top:4px}
+.rate.lg{width:74px;height:86px;border-radius:12px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),0 8px 24px -10px var(--rc)}
+.rate.lg b{font-size:31px;letter-spacing:-.01em}.rate.lg small{font-size:9px;letter-spacing:.18em;opacity:.85;margin-bottom:5px}.rate.lg em{font-size:8px;letter-spacing:.2em;font-style:normal;opacity:.75;margin-top:6px}
+.rate.all.lg b{font-size:25px}.rate.all.md b{font-size:15px}
+.r-ALL{--rc:#16a34a}.r-7{--rc:#0284c7}.r-12{--rc:#eab308;--rt:#1a1405}.r-16{--rc:#ea580c}.r-18{--rc:#dc2626}
+.dsc{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 9px;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font-size:12.5px;font-weight:600;color:#d6dbe5;white-space:nowrap}
+.dsc svg{width:16px;height:16px;flex:none;color:var(--dc)}
+.dsc-row{display:flex;flex-wrap:wrap;gap:6px}
+.dsc-line{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.dsc-line span{display:inline-flex;align-items:center;gap:5px}
+.dsc-line svg{width:14px;height:14px;color:var(--dc)}
+.rating-box{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.rating-box .rb-top{display:flex;gap:14px;align-items:center;padding:14px}
+.rating-box .rb-top b{display:block;font-size:15px}
+.rating-box .rb-top p{margin:3px 0 0;font-size:13px;color:var(--muted);line-height:1.45}
+.rating-box .rb-body{padding:12px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.rating-box .why{margin:0;font-size:13.5px;color:#c5cbd8;line-height:1.55}
+.rating-box .why b{color:var(--text)}
+.rating-box .rb-link{font-size:12.5px;color:var(--muted);font-weight:600;align-self:flex-start}
+.rating-box .rb-link:hover{color:var(--text)}
+.ratings-page{margin-top:34px;margin-bottom:70px}
+.ratings-page h1{font-family:var(--display);font-size:32px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px}
+.ratings-page .intro{color:var(--muted);max-width:70ch;margin:0 0 26px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.level{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.level::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--rc)}
+.level b{font-size:15px}.level p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.level .lv-games{margin-top:auto;font-size:12px;color:var(--dim)}
+.dsc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.dsc-card{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.dsc-card .ic{width:40px;height:40px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--dc);background:color-mix(in srgb,var(--dc) 14%,transparent);border:1px solid color-mix(in srgb,var(--dc) 30%,transparent)}
+.dsc-card .ic svg{width:21px;height:21px}
+.dsc-card b{font-size:14.5px}.dsc-card p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.note-box{margin-top:26px;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:13.5px;line-height:1.6}
+.dsc-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:4px}
+.dsc-pick label{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--line2);cursor:pointer;font-size:13px;color:var(--muted)}
+.dsc-pick label:has(input:checked){border-color:var(--dc);background:color-mix(in srgb,var(--dc) 10%,transparent);color:var(--text)}
+.dsc-pick input{accent-color:var(--accent)}
+.dsc-pick svg{width:16px;height:16px;color:var(--dc)}
+.rate-pick{display:flex;gap:8px;flex-wrap:wrap}
+.rate-pick label{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);font-size:11.5px;color:var(--muted)}
+.rate-pick label:has(input:checked){border-color:var(--text);background:rgba(255,255,255,.05);color:var(--text)}
+.rate-pick input{position:absolute;opacity:0;pointer-events:none}
+@media (max-width:980px){.levels{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media (max-width:560px){.level{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:4px;align-items:start;padding:14px}.level .rate{grid-row:span 3}.level .lv-games{margin-top:2px}.ratings-page h1{font-size:26px}}
 </style>
 </head>
 <body>
@@ -504,7 +555,7 @@ textarea.input{height:auto;min-height:120px;padding:10px 12px;resize:vertical;li
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> Pockzet · Made for friends</span>
+    <span>© <span id="yr"></span> Pockzet · Made for friends · <a href="#/ratings">Age ratings</a></span>
     <span><span id="conn"></span> <a href="#/admin" style="margin-left:10px">Admin</a></span>
   </div>
 </footer>
@@ -528,6 +579,8 @@ const DEFAULT_GAMES = [
     tagline:"Survive the Mbek outbreak. Protect your friends.",
     description:"A dark 3D survival beat-'em-up based on the Crisis Alert comic. Grade 6 students are trapped at school when the Mbek infection breaks out. Fight through hallways, classrooms and stairwells, find your way to the dormitory, and keep the cure alive.",
     tags:["3D","Zombie","Beat-'em-up","Story"], status:"Playable", mature:true,
+    age_rating:"18+", descriptors:["blood_gore","intense_violence","horror","dark_themes"],
+    rating_notes:"Players fight infected classmates with bats and improvised weapons. Attacks show blood and dismemberment, and the story deals with infection, the loss of friends and death.",
     play_url:"https://claude.ai/artifact/NG3s2iEAwemPhotab1yoPu", accent:"#e11d2e", cover_path:"img/crisis-alert-01-cover.webp", sort:1,
     screenshots:[
       shot("img/crisis-alert-01-cover.webp","An hour later, Raushan has gone grey.",0),
@@ -540,6 +593,8 @@ const DEFAULT_GAMES = [
     tagline:"Command the Smiley Face Army. Conquer the World.",
     description:"The 3D army-vs-army spinoff of The Smiley Face Army. Command from the President's office or join the fight yourself, play the story campaign, and battle your friends in the online World campaign.",
     tags:["3D","Army battle","Strategy","Online"], status:"Playable", mature:true,
+    age_rating:"18+", descriptors:["blood_gore","war_violence","online","crude_humor"],
+    rating_notes:"Army battles with guns, explosives, jets and nuclear weapons. The optional Brutal, Realistic and Sadistic modes add blood, dismemberment and gore. Online modes let you play and voice-chat with other people.",
     play_url:"https://pockzet.github.io/SMFA-3D/", accent:"#22c55e", cover_path:"img/smfa-3d-01-cover.webp", sort:2,
     screenshots:[
       shot("img/smfa-3d-01-cover.webp","Island Sea: warships, jets and beach landings",0),
@@ -549,6 +604,39 @@ const DEFAULT_GAMES = [
       shot("img/smfa-3d-05.webp","The President takes the fighter jet",4)] }
 ];
 const STATUSES = ["Playable","Beta","In development","Coming soon"];
+
+/* ---------- Age ratings (the hub's own system) ---------- */
+const RATINGS = [
+  { id:"ALL", cls:"r-ALL", name:"All ages",          desc:"Suitable for everyone. No violence, or only very mild cartoon action with no harm shown." },
+  { id:"7+",  cls:"r-7",   name:"Ages 7 and up",     desc:"Mild cartoon or fantasy violence and a few slightly scary moments. Nobody gets hurt in a realistic way." },
+  { id:"12+", cls:"r-12",  name:"Ages 12 and up",    desc:"Non-realistic violence against characters, mild bad language, moderate horror and some tense scenes." },
+  { id:"16+", cls:"r-16",  name:"Ages 16 and up",    desc:"Realistic violence with some blood, strong language, intense horror or mature story themes." },
+  { id:"18+", cls:"r-18",  name:"Adults only",       desc:"Strong or graphic violence, blood and gore, disturbing scenes or themes meant for adult players." }
+];
+const DI = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const DESCRIPTORS = {
+  blood_gore:       { label:"Blood & Gore",       color:"#ef4444", icon:DI('<path d="M12 2.8s5.8 6.4 5.8 10.6a5.8 5.8 0 0 1-11.6 0C6.2 9.2 12 2.8 12 2.8z" fill="currentColor" fill-opacity=".25"/><circle cx="19.5" cy="5" r="1.2" fill="currentColor"/><circle cx="4.5" cy="7" r=".9" fill="currentColor"/>'), text:"Blood, injuries or body parts are shown, sometimes in detail." },
+  intense_violence: { label:"Intense Violence",   color:"#f97316", icon:DI('<path d="M12 2l2.2 5.6L20 6l-3.2 5 4.2 3.8-5.8.6L14 21l-2-5.4L10 21l-1.2-5.6L3 14.8 7.2 11 4 6l5.8 1.6z"/>'), text:"Frequent, realistic fighting where characters are clearly hurt or killed." },
+  war_violence:     { label:"War Violence",       color:"#f59e0b", icon:DI('<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>'), text:"Battles with guns, explosives and military weapons, including destruction of soldiers and vehicles." },
+  mild_violence:    { label:"Mild Violence",      color:"#fb923c", icon:DI('<path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/>'), text:"Some fighting or action, but without realistic injury or blood." },
+  fantasy_violence: { label:"Fantasy Violence",   color:"#a78bfa", icon:DI('<path d="M4 20L14 10M15.5 3.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1zM19.5 12l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>'), text:"Magic, monsters or cartoon-style fighting that's clearly not real." },
+  horror:           { label:"Horror & Fear",      color:"#c084fc", icon:DI('<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.3-1.8L14.3 21 12 19.2 9.7 21l-2.4-1.8z"/><circle cx="9.5" cy="11" r="1.2" fill="currentColor"/><circle cx="14.5" cy="11" r="1.2" fill="currentColor"/>'), text:"Frightening creatures, jump scares or a tense, scary atmosphere." },
+  dark_themes:      { label:"Dark Themes",        color:"#94a3b8", icon:DI('<path d="M12 20s-7.5-4.6-9.3-9.4C1.6 7.4 3.7 4.5 6.9 4.5c2 0 3.6 1.1 4.6 2.6.9-1.5 2.6-2.6 4.6-2.6 3.2 0 5.3 2.9 4.2 6.1C19.5 15.4 12 20 12 20z"/><path d="M12.5 7l-2 4 3 1.5-2 4"/>'), text:"Sad or heavy story topics such as death, loss, sickness or hopelessness." },
+  strong_language:  { label:"Strong Language",    color:"#f472b6", icon:DI('<path d="M4 5h16v11H9l-5 4z"/><path d="M9 9.5h1.5M13.5 9.5H15M10 12.5h4"/>'), text:"Swearing or rude words appear in text, speech or voice chat." },
+  crude_humor:      { label:"Crude Humor",        color:"#facc15", icon:DI('<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.4 3 4 3s3-1 4-3z" fill="currentColor" fill-opacity=".3"/><path d="M8 9.5l2 1M16 9.5l-2 1"/>'), text:"Silly, gross or slapstick jokes, such as ragdoll physics or toilet humour." },
+  online:           { label:"Online Interaction", color:"#22d3ee", icon:DI('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'), text:"Play, chat or voice-chat with other people online. Their words aren't checked by the game." },
+  purchases:        { label:"In-Game Purchases",  color:"#4ade80", icon:DI('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 8.8c-.6-.9-1.6-1.3-2.8-1.3-1.6 0-2.8.8-2.8 2.1 0 3 5.6 1.6 5.6 4.6 0 1.3-1.2 2.2-2.8 2.2-1.3 0-2.4-.5-3-1.5M12 5.5v1.8M12 16.6v1.9"/>'), text:"Extra items, memberships or content can be bought." },
+  substances:       { label:"Alcohol & Drugs",    color:"#2dd4bf", icon:DI('<path d="M9 2.5h6M10 2.5v4.2L6.8 10.4A4 4 0 0 0 6 12.8V19a2.5 2.5 0 0 0 2.5 2.5h7A2.5 2.5 0 0 0 18 19v-6.2a4 4 0 0 0-.8-2.4L14 6.7V2.5"/><path d="M6 14h12"/>'), text:"Characters drink alcohol, smoke or use drugs." }
+};
+const ratingOf = g => RATINGS.find(r => r.id === (g.age_rating || (g.mature ? "18+" : "ALL"))) || RATINGS[0];
+const descsOf = g => (g.descriptors || []).filter(k => DESCRIPTORS[k]);
+function rateBadge(r, size="sm") {
+  if (typeof r === "string") r = RATINGS.find(x => x.id === r) || RATINGS[0];
+  const all = r.id === "ALL";
+  if (size === "sm") return `<span class="rate sm ${r.cls}" title="${esc(r.name)}">${esc(r.id)}</span>`;
+  return `<span class="rate ${size} ${r.cls} ${all?'all':''}" title="${esc(r.name)}" aria-label="Rated ${esc(r.name)}"><small>RATED</small><b>${esc(r.id)}</b><em>PGR</em></span>`;
+}
+const dscChip = k => { const d = DESCRIPTORS[k]; return `<span class="dsc" style="--dc:${d.color}" title="${esc(d.text)}">${d.icon}${esc(d.label)}</span>`; };
 
 /* ---------- State ---------- */
 let sb = null;
@@ -633,7 +721,7 @@ function coverHTML(g, path, alt) {
     : placeholderHTML(g)}</div>`;
 }
 function badgesHTML(g) {
-  return `<div class="badges"><span class="badge ${statusCls(g.status)}"><span class="dot"></span>${esc(g.status)}</span>${g.mature?'<span class="badge m18">18+</span>':''}</div>`;
+  return `<div class="badges"><span class="badge ${statusCls(g.status)}"><span class="dot"></span>${esc(g.status)}</span>${rateBadge(ratingOf(g),"sm")}</div>`;
 }
 function playBtn(g, cls="btn play") {
   if (!g.play_url || g.status === "Coming soon") return `<button class="btn" disabled>Coming soon</button>`;
@@ -861,6 +949,7 @@ function cardHTML(g, period="all", rank=0) {
       <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>${esc(g.title)}</h3>${badgesHTML(g)}</div>
       <p class="tagline">${esc(g.tagline)}</p>
       <div class="meta-row"><div class="tags">${(g.tags||[]).slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+      ${descsOf(g).length?`<div class="dsc-line" title="Content warnings">${descsOf(g).map(k=>`<span style="--dc:${DESCRIPTORS[k].color}">${DESCRIPTORS[k].icon}${esc(DESCRIPTORS[k].label)}</span>`).join("")}</div>`:''}
       ${S.community?statsHTML(g, period):''}
       <div class="row">${playBtn(g)}
         ${S.community?`<button class="likebtn ${st(g).liked?'on':''}" data-like="game:${esc(g.id)}" aria-pressed="${st(g).liked}" aria-label="Like">${ICON.heart}<span class="n">${fmt(st(g).likes_all)}</span></button>`:''}
@@ -940,6 +1029,20 @@ function renderGames() {
   app.innerHTML = `<div class="wrap">
     ${sectionHead("All games", S.community ? seg("gamesSort",[["featured","Featured"],["month","Trending · Month"],["all","Trending · All time"],["liked","Most liked"],["played","Most played"]],mode) : `<span class="count">${list.length} games</span>`)}
     <div class="grid ${list.length===1?'one':''}">${list.map((g,i)=>cardHTML(g, per, (mode==="month"||mode==="all") && gameScore(g,per)>0 ? i+1 : 0)).join("")}</div></div>`;
+}
+
+/* ---------- Age ratings guide ---------- */
+function renderRatings() {
+  app.innerHTML = `<div class="wrap ratings-page">
+    <h1>Age ratings</h1>
+    <p class="intro">Every game on Pockzet Games has an age rating and content warnings, so players and parents know what to expect before pressing Play. The rating says who the game is for; the warnings say why.</p>
+    <div class="levels">${RATINGS.map(r => { const gs = S.games.filter(g => ratingOf(g).id === r.id);
+      return `<div class="level ${r.cls}">${rateBadge(r,"lg")}<b>${esc(r.name)}</b><p>${esc(r.desc)}</p>
+        <span class="lv-games">${gs.length ? gs.map(g=>esc(g.title)).join(", ") : "No games yet"}</span></div>`; }).join("")}</div>
+    ${sectionHead("Content warnings")}
+    <div class="dsc-grid">${Object.values(DESCRIPTORS).map(d => `<div class="dsc-card" style="--dc:${d.color}"><span class="ic">${d.icon}</span><div><b>${esc(d.label)}</b><p>${esc(d.text)}</p></div></div>`).join("")}</div>
+    <div class="note-box"><b style="color:var(--text)">How ratings are decided:</b> the game's creator rates each game using the guide above and lists every content warning that applies. Ratings are a guide, not an official classification. Games with optional gore settings are rated for their most extreme mode. See something wrongly rated? Post about it in the <a href="#/community" style="color:var(--accent)">Community</a>.</div>
+  </div>`;
 }
 
 /* ---------- Community ---------- */
@@ -1230,7 +1333,7 @@ function openDetail(slug, idx=0) {
         ${S.community?`<div class="stat-tiles"><div><b>${fmt(s.views_all)}</b><small>Views</small></div><div><b>${fmt(s.plays_all)}</b><small>Plays</small></div><div><b>${fmt(s.likes_all)}</b><small>Likes</small></div></div>`:''}
         <p class="desc">${esc(g.description)}</p>
         <div class="play-wrap"><div class="play-row">${playBtn(g)}${S.community?`<button class="likebtn big ${s.liked?'on':''}" data-like="game:${esc(g.id)}" aria-pressed="${s.liked}" aria-label="Like ${esc(g.title)}">${ICON.heart}<span class="n">${fmt(s.likes_all)}</span></button>`:''}</div>${g.play_url?`<span class="note">Opens in a new tab</span>`:''}</div>
-        ${g.mature?`<div class="notice" style="margin:0">Mature content: violence and dark themes. Intended for players 18+.</div>`:''}
+        ${ratingBoxHTML(g)}
       </div>
     </div>
     ${S.community?`<div class="game-posts"><div class="gp-head"><h3>Posts about ${esc(g.title)}</h3><a class="btn sm" href="#/community" data-postabout="${esc(g.id)}">Write a post</a></div><div class="feed" id="gamePosts"><div class="feed-empty">Loading…</div></div></div>`:''}
@@ -1238,6 +1341,16 @@ function openDetail(slug, idx=0) {
   showModal();
   renderViewer();
   if (S.community) loadGamePosts(g);
+}
+function ratingBoxHTML(g) {
+  const r = ratingOf(g), ds = descsOf(g);
+  return `<div class="rating-box">
+    <div class="rb-top">${rateBadge(r,"md")}<div><b>${esc(r.name)}${r.id!=="ALL"?` (${esc(r.id)})`:''}</b><p>${esc(r.desc)}</p></div></div>
+    ${(ds.length || g.rating_notes) ? `<div class="rb-body">
+      ${ds.length?`<div class="dsc-row">${ds.map(dscChip).join("")}</div>`:''}
+      ${g.rating_notes?`<p class="why"><b>Why it's rated ${esc(r.id==="ALL"?"All ages":r.id)}:</b> ${esc(g.rating_notes)}</p>`:''}
+      <a class="rb-link" href="#/ratings">How our age ratings work →</a></div>` : ''}
+  </div>`;
 }
 async function loadGamePosts(g) {
   const { data } = await sb.rpc("hub_feed", { p_sort:"latest", p_period:"all", p_game:g.id, p_limit:3, p_offset:0 });
@@ -1418,7 +1531,11 @@ function editorHTML(g) {
       <div class="field"><label>Accent colour</label><div class="color"><input type="color" name="accent" value="${esc(safeColor(g.accent))}"><span class="hint" id="accHex">${esc(safeColor(g.accent))}</span></div></div>
       <div class="field"><label>Order</label><input class="input" name="sort" type="number" value="${Number(g.sort)||0}"><span class="hint">Lowest = featured</span></div>
     </div>
-    <label class="check"><input type="checkbox" name="mature" ${g.mature?'checked':''}> Mature content (shows an 18+ badge)</label>
+    <div class="section-label" style="margin-top:12px"><span>Age rating</span><a href="#/ratings" target="_blank" style="font-family:var(--body);font-size:12.5px;text-transform:none;letter-spacing:0;color:var(--muted)">Rating guide ↗</a></div>
+    <div class="rate-pick">${RATINGS.map(r=>`<label title="${esc(r.desc)}"><input type="radio" name="age_rating" value="${r.id}" ${ratingOf(g).id===r.id?'checked':''}>${rateBadge(r,"md")}${esc(r.name)}</label>`).join("")}</div>
+    <div class="field" style="margin-top:14px"><label>Content warnings</label>
+      <div class="dsc-pick">${Object.entries(DESCRIPTORS).map(([k,d])=>`<label style="--dc:${d.color}" title="${esc(d.text)}"><input type="checkbox" name="descriptors" value="${k}" ${descsOf(g).includes(k)?'checked':''}>${d.icon}${esc(d.label)}</label>`).join("")}</div></div>
+    <div class="field"><label>Why it has this rating</label><textarea class="input" name="rating_notes" maxlength="500" style="min-height:80px" placeholder="e.g. Players fight with swords; enemies bleed when hit.">${esc(g.rating_notes||"")}</textarea><span class="hint">Shown on the game's page under the rating.</span></div>
     <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn play" type="submit" id="saveBtn">Save changes</button></div>
   </form>
   <div class="section-label"><span>Screenshots</span><span class="count" style="font-family:var(--mono);font-size:12px;color:var(--dim)">${shots.length}</span></div>
@@ -1454,7 +1571,10 @@ function wireEditor(g) {
       play_url: fd.get("play_url").trim(),
       tags: fd.get("tags").split(",").map(t=>t.trim()).filter(Boolean).slice(0,8),
       status: fd.get("status"), accent: safeColor(fd.get("accent")),
-      sort: parseInt(fd.get("sort"),10)||0, mature: !!fd.get("mature"),
+      sort: parseInt(fd.get("sort"),10)||0,
+      age_rating: fd.get("age_rating") || "ALL", descriptors: fd.getAll("descriptors"),
+      rating_notes: (fd.get("rating_notes")||"").trim(),
+      mature: ["16+","18+"].includes(fd.get("age_rating")),
       updated_at: new Date().toISOString()
     };
     const b = $("#saveBtn"); b.disabled = true; b.textContent = "Saving…";
@@ -1655,6 +1775,7 @@ function renderPage(page) {
   if (page === "home") renderHome();
   else if (page === "games") renderGames();
   else if (page === "community") renderCommunity();
+  else if (page === "ratings") renderRatings();
   else if (page === "admin") renderAdmin();
 }
 function rerender() {
@@ -1663,7 +1784,7 @@ function rerender() {
   if (S.detail.slug) openDetail(S.detail.slug, S.detail.idx);
   else if (S.postDetail) paintPost();
 }
-const PAGES = { "":"home", "games":"games", "community":"community", "admin":"admin" };
+const PAGES = { "":"home", "games":"games", "community":"community", "admin":"admin", "ratings":"ratings" };
 async function route() {
   const h = location.hash || "#/";
   closeLB();
